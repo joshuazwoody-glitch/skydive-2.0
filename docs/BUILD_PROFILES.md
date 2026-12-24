@@ -1,0 +1,67 @@
+# Build profiles
+
+The repository intentionally does not use one root dependency environment. Each upstream component has its own language runtime, lockfiles, native prerequisites and test commands.
+
+## Bootstrap
+
+From Linux, macOS or Git Bash:
+
+    bash scripts/bootstrap.sh
+
+On Windows PowerShell:
+
+    .\scripts\bootstrap.ps1
+
+The bootstrap initializes the exact commit pins in the parent repository. It does not advance the modules to newer branch heads.
+
+## Root helper targets
+
+Run make help to see available targets.
+
+| Target | Action | Important caveat |
+|---|---|---|
+| make bootstrap | Initialize recursive submodules | Requires Git and network access to public GitHub repositories |
+| make audit | Check submodule initialization, pin state and root license files | Does not scan transitive package licenses |
+| make core-build | Run upstream make static | Native libraries, Go toolchain and build tags affect available probes |
+| make core-test | Run upstream Go unit tests | This is not a substitute for privileged functional capture tests |
+| make ui-build | Install and compile the next-generation UI | Old React/TypeScript/Material UI dependency set; legacy feature parity is incomplete |
+| make grafana-build | Install and compile the Grafana datasource | Legacy Grunt toolchain; modern Grafana compatibility remains unverified |
+| make matrix-venv | Create .venv-flow-matrix and install the flow matrix | Graphviz must also be installed at OS level |
+
+The Makefile assumes a Unix-like shell. Windows users can use Git Bash or WSL for Make targets; the PowerShell script is provided for submodule bootstrap.
+
+## Core engine
+
+The engine's own Makefile is the authoritative build interface. The root wrapper calls its static build target. The upstream README also documents all-in-one, Docker, Compose and Kubernetes deployment modes.
+
+Record Go version, build tags, OS, architecture, native library versions and command output for each build. The core module declares Go 1.21 and toolchain go1.21.1 at the pinned source revision.
+
+## Optional integrations
+
+### Next-generation WebUI
+
+Build inside integrations/skydive-ui. Its README provides npm install, npm start and npm build workflows. Do not remove the embedded legacy UI based only on a successful build: feature parity is a separate test gate.
+
+### Grafana datasource
+
+Build inside integrations/grafana-datasource following its README. It advertises Grafana 3.x-era support, so test against a specific modern Grafana version before deployment.
+
+### Flow matrix
+
+Use the dedicated .venv-flow-matrix environment. Install Graphviz separately, and test the CLI against a deterministic Skydive flow/socket dataset.
+
+### Flow exporter
+
+Use its own Go module and README. Test the websocket flow input, each pipeline stage, output target, retry behavior and record counts with a local analyzer and local object store.
+
+### Probe plugins and collectd
+
+The plugin examples and collectd shared object have native/core-version requirements. Compile only against the pinned core and record the host libraries, collectd version, build flags and plugin load result.
+
+### Operators and Ansible
+
+Keep the Go operators in their own module/toolchain. The old OpenShift operator uses Go 1.13/Kubernetes 0.18-era libraries; the newer Go operator documents Go 1.15.7. The Ansible collection is GPL-3.0 and requires its own Ansible/ansible.netcommon compatibility environment.
+
+## What has not been run yet
+
+The GitHub repository currently contains documentation, workflow scaffolding and pinned source links. A recursive checkout and component builds have not been executed in this remote repository-editing session. The first local/CI run should start with make bootstrap and make audit, then run only the build profiles required for the intended host.
