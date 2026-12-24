@@ -55,3 +55,14 @@ The core go.mod contains a large historical dependency graph and replacement dir
 - Build optional probes individually and record compile-time/runtime availability.
 - Run API, WebSocket, Gremlin, UI, and export compatibility tests.
 - Document Linux capabilities and required privileges for every packet capture backend.
+
+
+## Additional integration toolchains
+
+| Component | Observed baseline | Risk / treatment |
+|---|---|---|
+| Ansible collection | Ansible collection metadata lists ansible.netcommon as a dependency; source exposes capture, edge and node modules plus a lookup plugin | GPL-3.0 component with its own Python/Ansible runtime. Keep independently licensed and separately packaged; verify compatibility with the selected ansible-core and ansible.netcommon versions. |
+| OpenShift operator (legacy) | Go module declares Go 1.13, Kubernetes API/client-go v0.18.6 and controller-runtime v0.6.3 | Historical operator generation. Keep isolated from the Go 1.21 core and Go 1.15.7 operator; do not combine modules or assume current cluster compatibility. |
+| TripleO inventory | Shell/YAML deployment helpers for OpenStack TripleO | Keep optional; verify against the target TripleO release and configuration conventions. |
+
+The broader license and fork inventory is documented in docs/ECOSYSTEM_CATALOG.md. A repository's pushed_at value is not necessarily the date of its default-branch tip; the exact commit date is the pin recorded in UPSTREAMS.md.
