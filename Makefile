@@ -1,4 +1,4 @@
-.PHONY: help bootstrap audit probe-inventory compat-test compat-smoke core-build core-static core-test ui-build grafana-build matrix-venv
+.PHONY: help bootstrap audit sync-upstreams probe-inventory compat-test compat-smoke core-build core-static core-test ui-build grafana-build matrix-venv
 
 PYTHON ?= python3
 NPM ?= npm
@@ -8,6 +8,7 @@ help:
 	@echo "Skydive 2.0 development targets:"
 	@echo "  make bootstrap     Initialize all pinned upstream submodules"
 	@echo "  make audit         Verify submodule pins and license files"
+	@echo "  make sync-upstreams Preview branch pins; use ARGS=--apply to advance them"
 	@echo "  make probe-inventory Check required probe names remain in the pinned core source"
 	@echo "  make compat-test   Run the read-only compatibility client's unit tests"
 	@echo "  make compat-smoke  Probe a live analyzer using read-only REST checks"
@@ -23,6 +24,9 @@ bootstrap:
 
 audit:
 	$(PYTHON) scripts/audit_repo.py
+
+sync-upstreams:
+	$(PYTHON) scripts/sync_upstreams.py $(ARGS)
 
 probe-inventory:
 	$(PYTHON) scripts/check_probe_inventory.py
