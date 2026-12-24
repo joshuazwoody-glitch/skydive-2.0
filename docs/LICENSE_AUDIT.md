@@ -38,3 +38,25 @@ Missing GitHub license metadata does not prove that a repository is unlicensed; 
 The official core repository reports hundreds of forks. Fork count is not a feature. A fork should be considered only when a diff against the selected upstream commit demonstrates maintained, unique code or fixes not already upstream. The sampled redhat-cip/skydive repository is marked as a fork of the official project and its repository metadata shows an old last push (2017-02-22); it is not selected as a separate product implementation.
 
 This audit is a source-selection record, not a legal opinion. Before publishing a binary or source archive, run an automated license inventory over all submodules and resolved Go, npm, and Python dependencies, and retain NOTICE / attribution material.
+
+
+## Additional independently licensed components
+
+| Repository | License evidence | Treatment |
+|---|---|---|
+| ansible-collections/skydive | GitHub repository metadata identifies GPL-3.0; repository contains a LICENSE file and galaxy.yml | Included only as its own submodule under integrations/ansible-collection. Keep its GPL-3.0 terms and dependencies intact. Do not relicense it as Apache-2.0 or copy its modules into the core package. |
+| openshift/skydive-operator | GitHub repository metadata identifies Apache-2.0; repository contains LICENSE | Included separately as a legacy/alternate operator reference. |
+| skydive-project/skydive-tripleo-inventory | GitHub repository metadata and README identify Apache-2.0 | Included separately as an OpenStack TripleO deployment adapter. |
+
+The Ansible collection and Apache-2.0 projects are separate components in this aggregate repository. Their independent licenses must remain visible in source archives, release manifests, package metadata and SBOMs. Before producing a combined distribution or redistributing the Ansible collection together with other artifacts, review the distribution format and its GPL-3.0 obligations.
+
+## Representative fork comparison
+
+The following default-branch refs were compared against skydive-project/skydive master using GitHub's compare endpoint:
+
+- lebauce/skydive: zero commits ahead, 575 behind.
+- redhat-cip/skydive: zero commits ahead, 4,249 behind.
+- Orange-OpenSource/skydive: zero commits ahead, 1,501 behind; repository is archived.
+
+These refs are older ancestors of upstream rather than default branches with unique commits. No fork source was copied. The beacon-cetic/skydive project self-describes as a Beacon-specific modification, but a merge-base diff was not verified; it remains excluded until its unique patch set is reviewed.
+
