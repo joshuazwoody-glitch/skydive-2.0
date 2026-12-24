@@ -13,7 +13,7 @@ The safest first merge is therefore a source-preserving monorepo using pinned Gi
 - Compared the core with companion UI, Grafana datasource, flow-matrix, flow-exporter, probe-plugin, collectd, and operator projects.
 - Recorded documentation/source discrepancies, license holds, toolchain differences, and a no-regression feature matrix.
 
-## Phase 1 — Preserve upstream source (in progress)
+## Phase 1 — Preserve upstream source (completed)
 
 Add pinned submodules:
 
