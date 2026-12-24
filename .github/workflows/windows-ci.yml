@@ -32,9 +32,13 @@ jobs:
           cache: npm
           cache-dependency-path: app/open-skydive/package-lock.json
 
-      - name: Install locked dependencies
+      - name: Run the repository PowerShell setup script
+        shell: pwsh
+        run: .\\scripts\\setup.ps1
+
+      - name: Verify the Electron runtime installed
         working-directory: app/open-skydive
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: node -e "const p=require('electron'); if(typeof p !== 'string') throw Error('Electron binary was not installed'); console.log(p)"
 
       - name: Run upstream unit tests on Windows
         working-directory: app/open-skydive
