@@ -16,12 +16,13 @@ The bootstrap initializes the exact commit pins in the parent repository. It doe
 
 ## Root helper targets
 
-Run make help to see available targets.
+Run make help to see available targets. Run make probe-inventory after initializing the core submodule to protect the source registry baseline.
 
 | Target | Action | Important caveat |
 |---|---|---|
 | make bootstrap | Initialize recursive submodules | Requires Git and network access to public GitHub repositories |
 | make audit | Check submodule initialization, pin state and root license files | Does not scan transitive package licenses |
+| make probe-inventory | Verify expected agent/analyzer/flow probe names remain in the pinned core source | Static source-presence check; not a runtime capability test |
 | make core-build | Run upstream make static | Native libraries, Go toolchain and build tags affect available probes |
 | make core-test | Run upstream Go unit tests | This is not a substitute for privileged functional capture tests |
 | make ui-build | Install and compile the next-generation UI | Old React/TypeScript/Material UI dependency set; legacy feature parity is incomplete |
