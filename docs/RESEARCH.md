@@ -134,3 +134,24 @@ This is a shortlist of projects with a direct technical relationship to the offi
 3. The separate next-generation UI explicitly says it lacks some legacy features; it cannot replace the embedded UI until a feature-by-feature parity test passes.
 4. The Grafana datasource describes Grafana 3.x-era support and uses an old Grunt-based build. Current Grafana support is unverified.
 5. Some native probes are conditional on platform, build tags, libraries, kernel facilities, or host permissions. Capability reporting must reflect runtime reality.
+
+
+## 9. Additional deployment integrations and fork results
+
+The expanded organization and community search identified three more useful deployment adapters:
+
+- [Ansible collection](https://github.com/ansible-collections/skydive): contains Ansible modules for captures, graph edges and nodes, plus a Skydive lookup plugin. Its repository metadata identifies GPL-3.0, so it is included as a separate component with its own license boundary.
+- [OpenShift operator](https://github.com/openshift/skydive-operator): a CRD/controller-based operator with RBAC, webhook and certificate-management assets. Its go.mod targets Go 1.13, Kubernetes 0.18.6 and controller-runtime 0.6.3. It is retained as a legacy/alternate deployment reference, not the default operator.
+- [TripleO inventory](https://github.com/skydive-project/skydive-tripleo-inventory): scripts and inventory helpers for deploying Skydive on OpenStack TripleO; Apache-2.0.
+
+### Fork comparison
+
+GitHub compare was run for three confirmed forks against the official upstream master. Each had zero commits ahead of upstream on its default branch:
+
+- lebauce/skydive: 575 commits behind.
+- redhat-cip/skydive: 4,249 commits behind.
+- Orange-OpenSource/skydive: archived and 1,501 commits behind.
+
+These forks were not merged because their selected default-branch histories contain no unique commits ahead of upstream. [beacon-cetic/skydive](https://github.com/beacon-cetic/skydive) describes Beacon-specific modifications and is old, but the audit did not establish a safe merge-base diff; it remains a patch-review candidate only.
+
+The organization catalog also includes deployment/build/documentation repositories, Go helper dependencies, and duplicate components. See [ECOSYSTEM_CATALOG.md](ECOSYSTEM_CATALOG.md) for the full disposition, license status, and excluded name-collision projects. This is a structured review of the official organization and representative fork candidates, not a claim that every public GitHub search hit was inspected.
