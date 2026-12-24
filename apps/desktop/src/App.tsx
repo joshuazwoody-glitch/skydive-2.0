@@ -138,14 +138,6 @@ export default function App() {
     }
   }
 
-  async function refreshVoiceStatus() {
-    if (!desktop) return;
-    try {
-      setVoiceStatus(await invoke<VoiceModelStatus>("get_voice_model_status"));
-    } catch (e) {
-      setError(String(e));
-    }
-  }
 
   async function capture() {
     if (!desktop) return;
