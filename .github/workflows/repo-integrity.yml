@@ -26,5 +26,11 @@ jobs:
       - name: Verify recorded upstreams
         run: python scripts/audit_repo.py
 
+      - name: Compile repository helper scripts
+        run: python -m py_compile scripts/*.py
+
       - name: Verify required probe names
         run: python scripts/check_probe_inventory.py
+
+      - name: Preview configured upstream branches
+        run: python scripts/sync_upstreams.py
