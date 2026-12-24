@@ -3,6 +3,9 @@
 PYTHON ?= python3
 NPM ?= npm
 GO ?= go
+GOPATH ?= $(HOME)/go
+export GOPATH
+export PATH := $(GOPATH)/bin:$(PATH)
 
 help:
 	@echo "Skydive 2.0 development targets:"
