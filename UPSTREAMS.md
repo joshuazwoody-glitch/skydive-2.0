@@ -12,6 +12,9 @@ These references are pinned to exact default-branch commits selected during the 
 | integrations/probe-plugins | https://github.com/skydive-project/skydive-plugins.git | master | 069924d33bc1f2af070d683aefffe754e3caeeaf | 2020-05-25 | Probe plugin examples |
 | integrations/collectd-plugin | https://github.com/skydive-project/skydive-collectd-plugin.git | master | 1aa21181954be32dfc515ba45adcd056ed826c77 | 2019-11-04 | Collectd metrics adapter |
 | deployment/golang-operator | https://github.com/skydive-project/skydive-golang-operator.git | main | 43f93aaaa9c3c888d0645ad5b68ab7091d7e0249 | 2021-03-25 | Kubernetes/OpenShift operator |
+| integrations/ansible-collection | https://github.com/ansible-collections/skydive.git | master | 21d837f14ca27dfce9fc35843a27b0d962b4da4b | 2021-03-04 | Ansible modules and lookup plugin (GPL-3.0) |
+| deployment/openshift-operator-legacy | https://github.com/openshift/skydive-operator.git | master | e9be85ef3882665541e5ede3880b0d5cdc2e2106 | 2020-10-30 | Legacy CRD-based OpenShift operator |
+| deployment/tripleo-inventory | https://github.com/skydive-project/skydive-tripleo-inventory.git | master | 325793166364d0b35ab26b072c081101352364ab | 2019-10-11 | OpenStack TripleO deployment scripts |
 
 ## Deliberately not included yet
 
@@ -22,4 +25,4 @@ These references are pinned to exact default-branch commits selected during the 
 - skydive-project/graffiti: core has a local graffiti/ tree and a go.mod replacement to ./graffiti.
 - skydive-project/goloxi: remains a core Go module dependency rather than a duplicate source subtree.
 
-The default-branch commit dates of several companion projects are old. Their presence as submodules preserves functionality and provenance; it does not certify modern-runtime compatibility.
+The Ansible collection is a separately licensed GPL-3.0 component. The default-branch commit dates of several companion projects are old. Their presence as submodules preserves functionality and provenance; it does not certify modern-runtime compatibility.
