@@ -1,5 +1,5 @@
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
-use enigo::{Axis, Button, Coordinate, Direction, Enigo, Mouse, Settings};
+use enigo::{Axis, Button, Coordinate, Direction, Enigo, Keyboard, Mouse, Settings};
 use reqwest::Client;
 use screenshots::Screen;
 use serde::{Deserialize, Serialize};
@@ -124,7 +124,7 @@ fn capture_frame() -> Result<ScreenFrame, String> {
 fn validate_local_endpoint(endpoint: &str) -> Result<String, String> {
     let parsed = Url::parse(endpoint.trim()).map_err(|_| "Enter a valid local model URL.".to_string())?;
     let host = parsed.host_str().unwrap_or_default().to_ascii_lowercase();
-    if parsed.scheme() != "http" || !(host == "127.0.0.1" || host == "localhost" || host == "::1") {
+    if parsed.scheme() != "http" || !(host == "127.0.0.1" || host == "localhost" || host == "::1" || host == "[::1]") {
         return Err("For Phase 1, the model endpoint must use HTTP on this computer (localhost, 127.0.0.1 or ::1). Screen images are not sent to remote services.".to_string());
     }
     if parsed.port_or_known_default().is_none() {
@@ -430,7 +430,7 @@ fn execute_action(action: &ActionProposal, state: &RuntimeState) -> Result<(), S
 }
 
 #[tauri::command]
-fn emergency_stop(state: State<'_, RuntimeState>) -> Result<String, String> {
+fn emergency_stop(state: State<'_, Arc<RuntimeState>>) -> Result<String, String> {
     state.stopped.store(true, Ordering::SeqCst);
     state
         .pending
@@ -442,7 +442,7 @@ fn emergency_stop(state: State<'_, RuntimeState>) -> Result<String, String> {
 }
 
 #[tauri::command]
-fn get_audit_log(state: State<'_, RuntimeState>) -> Result<Vec<AuditEntry>, String> {
+fn get_audit_log(state: State<'_, Arc<RuntimeState>>) -> Result<Vec<AuditEntry>, String> {
     let entries = state
         .audit
         .lock()
