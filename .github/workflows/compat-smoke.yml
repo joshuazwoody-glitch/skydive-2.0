@@ -1,0 +1,27 @@
+name: Compatibility client tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-smoke-client:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile smoke client
+        run: python -m py_compile tools/compat-smoke/skydive_compat_smoke.py tools/compat-smoke/tests/test_skydive_compat_smoke.py
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tools/compat-smoke/tests -v
