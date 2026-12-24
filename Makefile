@@ -41,12 +41,15 @@ compat-smoke:
 	$(PYTHON) tools/compat-smoke/skydive_compat_smoke.py $(ARGS)
 
 core-build:
+	$(MAKE) -C upstream/skydive touchlocalfiles
 	$(MAKE) -C upstream/skydive
 
 core-static:
+	$(MAKE) -C upstream/skydive touchlocalfiles
 	$(MAKE) -C upstream/skydive static
 
 core-test:
+	$(MAKE) -C upstream/skydive touchlocalfiles
 	$(MAKE) -C upstream/skydive test
 
 ui-build:
