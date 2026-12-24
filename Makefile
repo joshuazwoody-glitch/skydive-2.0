@@ -1,4 +1,4 @@
-.PHONY: help bootstrap audit probe-inventory core-build core-test ui-build grafana-build matrix-venv
+.PHONY: help bootstrap audit probe-inventory compat-test compat-smoke core-build core-test ui-build grafana-build matrix-venv
 
 PYTHON ?= python3
 NPM ?= npm
@@ -9,6 +9,8 @@ help:
 	@echo "  make bootstrap     Initialize all pinned upstream submodules"
 	@echo "  make audit         Verify submodule pins and license files"
 	@echo "  make probe-inventory Check required probe names remain in the pinned core source"
+	@echo "  make compat-test   Run the read-only compatibility client's unit tests"
+	@echo "  make compat-smoke  Probe a live analyzer using read-only REST checks"
 	@echo "  make core-build    Build the upstream static Skydive binary"
 	@echo "  make core-test     Run the upstream Go unit test target"
 	@echo "  make ui-build      Build the optional next-generation WebUI"
@@ -23,6 +25,12 @@ audit:
 
 probe-inventory:
 	$(PYTHON) scripts/check_probe_inventory.py
+
+compat-test:
+	$(PYTHON) -m unittest discover -s tools/compat-smoke/tests -v
+
+compat-smoke:
+	$(PYTHON) tools/compat-smoke/skydive_compat_smoke.py $(ARGS)
 
 core-build:
 	$(MAKE) -C upstream/skydive static
