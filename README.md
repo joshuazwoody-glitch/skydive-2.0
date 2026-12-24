@@ -1,86 +1,101 @@
-# Skydive 2.0 — free, local-first desktop agent
+# Skydive 2.0
 
-**This is the desktop-agent project. It is not the unrelated legacy Skydive network-topology analyzer.**
+**A standalone, local-first Windows desktop agent.** This repository contains the application's own UI, Rust runtime, screen-capture layer, model connection, action contracts and approval system. It does not wrap or include another desktop-agent application as a submodule.
 
-Skydive 2.0 packages a Windows-capable desktop-agent codebase: [Open Skydive by Valen Team](https://github.com/Valen-Team/open-skydive), pinned to a source revision whose upstream CI passed. It can interpret a task, observe a selected screen area, and interact with desktop apps through its approval and takeover controls.
+Skydive takes one supervised step at a time:
 
-The complete application source is in `app/open-skydive/` as a Git submodule. Clone recursively or run the setup script so the source is present.
+1. You describe a task.
+2. The app captures the screen only when you request it.
+3. A vision model running on your own computer proposes one small action.
+4. The proposed action is shown to you before execution.
+5. You approve or reject it. Approval is one-time and cannot be replayed.
+6. The app captures the screen again after execution so you can inspect the result.
 
-## Start on Windows 10/11 x64
+Phase 1 supports screen capture and three approval-gated actions: click, type text and scroll. It is a foundation, not a claim that every planned desktop-agent feature is complete.
+
+## Windows setup
 
 Requirements:
-- Git for Windows
-- Node.js **22.12 or newer**
-- npm (included with Node.js)
-- Internet access for the first source/dependency download
+- Windows 10/11 x64.
+- Node.js 22.12 or newer and npm.
+- Stable Rust via rustup, using the MSVC toolchain.
+- Microsoft C++ Build Tools / Visual Studio Build Tools with the C++ desktop workload.
+- WebView2 Runtime (normally already present on supported Windows installations).
 
 From PowerShell:
 
 ```powershell
-git clone --recurse-submodules https://github.com/joshuazwoody-glitch/skydive-2.0.git
+git clone https://github.com/joshuazwoody-glitch/skydive-2.0.git
 cd skydive-2.0
 .\scripts\setup.ps1
 .\scripts\doctor.ps1
 .\scripts\start.ps1
 ```
 
-Already cloned without submodules? Run `.\scripts\setup.ps1` from the repository root. It initializes the pinned app source and installs its locked npm dependencies.
-
-To run the app again later:
+Run tests:
 
 ```powershell
-.\scripts\start.ps1
+.\scripts\test.ps1
 ```
 
-## Free and local mode
+The first native build downloads Rust crates and can take longer than later starts. The scripts do not install Docker, run as Administrator, or require a paid API key.
 
-You can use the built-in practice canvas and supported local commands without an API key. For AI vision over your desktop, connect a local vision model through **Ollama** or **LM Studio** in the app's model settings. Use the app's local-model recommendation/check flow rather than assuming a model that works on another PC will fit yours.
+## Connect a local vision model
 
-For a local-only setup:
-1. Choose a local Ollama or LM Studio model that supports images/vision and tool calls.
-2. Use **Single** mode and keep hosted/cloud verification and live cloud features off.
-3. Do not add a hosted API key. Local speech recognition is bundled with the app release.
-4. Keep model downloads and local caches in mind; they take disk space and RAM.
+Phase 1 uses an OpenAI-compatible local chat-completions endpoint. Examples of local server base URLs include:
 
-**A text-only model is not automatically a screen-vision model.** The desktop agent needs a model that accepts images. The app's model setup can scan a local service and check image support before you use it.
+- LM Studio: `http://127.0.0.1:1234/v1`
+- Ollama's OpenAI-compatible API: `http://127.0.0.1:11434/v1`
 
-## Safe first run
+Enter the exact model identifier shown by your local server. The model must accept image input; text-only models cannot inspect the screen.
 
-- Start with the offline practice canvas before granting desktop permissions.
-- Use a blank test window, not a personal inbox, financial account, password manager or private document.
-- Keep action approval enabled. Review every action, and use **Esc** to interrupt. The app documents **Esc twice** as the desktop-control exit shortcut.
-- Do not leave it unattended to send messages, submit forms, buy things, delete data or make account changes.
-- Keep MCP integration disabled unless you deliberately configure it. Some visual MCP functions can send screen images to the configured Valen service; that is not the local-only path.
-- Do not run the app elevated as Administrator.
+**Privacy boundary:** the Rust runtime rejects non-loopback endpoints. A screenshot is captured on this computer and sent to the local model only when you press **Plan next step**. The app does not contact a hosted AI provider in Phase 1.
 
-## Commands
+## Safety model
 
-| PowerShell command | What it does |
+- No screen capture on application launch.
+- Every suggested action is presented before execution.
+- The approval identifier is generated and held by the Rust backend, expires when a new plan or stop occurs, and is consumed exactly once.
+- Click coordinates are checked against the captured display size.
+- Typed text and scroll amounts have hard limits.
+- Emergency stop clears every pending approval and interrupts multi-character typing between characters.
+- Only click, type text and scroll are available in this milestone. There is no shell, process-launch, file-deletion, purchase or send-message tool.
+- Action history is currently kept in memory; it is not silently written to disk.
+
+Review the actual text and coordinates before approving. The approval screen is a safety boundary, not a guarantee that an action is harmless. Start with a blank test window, do not use private accounts or sensitive documents for initial testing, and do not run the app elevated.
+
+## Phase 1 implementation
+
+| Area | Current implementation |
 |---|---|
-| `.\scripts\setup.ps1` | Initialize the exact app source pin and install dependencies |
-| `.\scripts\start.ps1` | Start the desktop app |
-| `.\scripts\doctor.ps1` | Show local readiness checks |
-| `.\scripts\test.ps1` | Run the app's Node.js unit tests |
+| Desktop shell | Tauri 2 + React + TypeScript |
+| Native runtime | Rust command layer |
+| Screen perception | Explicit primary/first-display screenshot capture |
+| Local AI | OpenAI-compatible vision endpoint restricted to loopback |
+| Action contract | One typed click, text or scroll proposal |
+| Approval | Backend-held, single-use proposal IDs |
+| Stop control | Clears pending proposals and interrupts typing |
+| Verification | Fresh screenshot after an approved action |
+| Audit | Bounded in-memory activity history |
 
-Equivalent commands from `app/open-skydive`:
-`npm start`, `npm run doctor -- --json`, and `npm test`.
+Not yet implemented: Windows UI Automation accessibility-tree discovery, multi-display targeting, voice input, continuous streaming, persistent memory, multiple agent sessions, MCP tools and rollback. Those are later milestones, not hidden behind nonfunctional UI controls.
 
-## What this repository pins
+## Repository layout
 
-- App: [Valen-Team/open-skydive](https://github.com/Valen-Team/open-skydive)
-- App source commit: `0cbc23a18377c9a5d6bf93a0c113cb78dff386c5`
-- Upstream package version at that pin: `0.6.4`
-- Upstream licence: Apache-2.0 (retained in the submodule)
-- Root Windows CI: checks out the submodule and runs the upstream Node test suite on Windows.
+```text
+apps/desktop/
+  src/                 React task cockpit
+  src-tauri/src/       Native Rust runtime and action gate
+  src-tauri/           Tauri configuration and capabilities
+  tests/               Frontend smoke checks
+crates/                Reserved for future independently testable Rust modules
+docs/                  Architecture, security and milestone notes
+scripts/               Windows setup, start, doctor and test scripts
+.github/workflows/     Windows build and test pipeline
+```
 
-The original network-observability experiment was preserved on branch `archive/network-observability-2026-12-23`; it is not the active product.
+## Project and third-party licensing
 
-## Known limits
+The project's original source is distributed under the Apache License 2.0 in `LICENSE`. See [LICENSES.md](LICENSES.md) for the repository review, dependency notices and reuse policy. No application source from the reviewed Skydive/desktop-agent repositories has been copied into Phase 1. The unlicensed `Konohamaru04/Computer-Use-Agent` remains design-reference-only.
 
-This repository pins and packages an upstream open-source desktop agent; it does not claim to be an independently rewritten or officially affiliated OpenAI product. Some features depend on the permissions and model provider you choose. Windows automation must still be tested on the actual Windows machine and target apps. Local inference speed and capability depend on the installed vision model and available RAM/VRAM.
-
-See:
-- [Ecosystem review and selection](docs/ECOSYSTEM_REVIEW.md)
-- [Local setup and privacy notes](docs/LOCAL_SETUP.md)
-- [Current verification status](docs/STATUS.md)
-- [Security notes](SECURITY.md)
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [SECURITY.md](SECURITY.md), and [docs/PHASE1.md](docs/PHASE1.md).

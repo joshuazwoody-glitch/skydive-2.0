@@ -1,4 +1,4 @@
-name: Windows desktop-agent CI
+name: Skydive 2.0 — Windows build and tests
 
 on:
   push:
@@ -11,35 +11,57 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows-desktop-${{ github.ref }}
+  group: skydive-windows-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  windows-tests:
+  windows:
+    name: Build, test and package standalone app
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 50
     steps:
-      - name: Checkout the repository and pinned app source
+      - name: Checkout source
         uses: actions/checkout@v4
         with:
-          submodules: recursive
           persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: app/open-skydive/package-lock.json
 
-      - name: Run the repository PowerShell setup script
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+          # Runner uses the default MSVC toolchain.
+
+      - name: Install NSIS
         shell: pwsh
-        run: .\\scripts\\setup.ps1
+        run: choco install nsis -y --no-progress
 
-      - name: Verify the Electron runtime installed
-        working-directory: app/open-skydive
-        run: node -e "const p=require('electron'); if(typeof p !== 'string') throw Error('Electron binary was not installed'); console.log(p)"
+      - name: Install frontend dependencies
+        working-directory: apps/desktop
+        run: npm install --no-audit --no-fund
 
-      - name: Run upstream unit tests on Windows
-        working-directory: app/open-skydive
+      - name: Run frontend smoke tests
+        working-directory: apps/desktop
         run: npm test
+
+      - name: Build frontend
+        working-directory: apps/desktop
+        run: npm run build
+
+      - name: Run Rust tests
+        working-directory: apps/desktop
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build Windows NSIS installer
+        working-directory: apps/desktop
+        run: npm run tauri -- build
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: skydive-2.0-windows-x64
+          path: apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 14

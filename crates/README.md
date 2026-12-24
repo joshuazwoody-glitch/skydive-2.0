@@ -1,0 +1,1 @@
+This directory is reserved for future independently testable Rust workspace crates. Phase 1 keeps its small runtime inside apps/desktop/src-tauri so the native app has one simple build entry point. It is not a submodule and does not contain copied upstream code.

@@ -1,22 +1,21 @@
-# Initialize the pinned application source and install its locked dependencies.
+# Install the standalone Skydive desktop application's frontend dependencies.
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
-$App = Join-Path $Root "app\open-skydive"
+$App = Join-Path $Root "apps\desktop"
 
 function Fail([string]$Message) {
-  Write-Error $Message
+  Write-Host $Message -ForegroundColor Red
   exit 1
 }
 
-Set-Location $Root
-if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-  Fail "Git for Windows is required. Install Git, reopen PowerShell, then run setup again."
-}
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-  Fail "Node.js 22.12+ is required. Install Node.js, reopen PowerShell, then run setup again."
+  Fail "Node.js 22.12+ is required. Install Node.js LTS and reopen PowerShell."
 }
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
-  Fail "npm was not found. Repair the Node.js installation and reopen PowerShell."
+  Fail "npm was not found. Repair your Node.js installation and reopen PowerShell."
+}
+if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+  Fail "Rust is required for the native desktop runtime. Install Rust with rustup, then reopen PowerShell."
 }
 
 $NodeVersionText = (& node -p "process.versions.node").Trim()
@@ -25,22 +24,17 @@ if ($NodeVersion -lt [Version]"22.12.0") {
   Fail "Node.js 22.12+ is required. Current version: $NodeVersionText"
 }
 
-Write-Host "Syncing the pinned Open Skydive source..."
-& git submodule sync --recursive
-if ($LASTEXITCODE -ne 0) { Fail "git submodule sync failed." }
-& git submodule update --init --recursive
-if ($LASTEXITCODE -ne 0) { Fail "Could not download the pinned app source." }
-if (-not (Test-Path (Join-Path $App "package.json"))) {
-  Fail "The app submodule is missing its package.json. Re-run setup or inspect Git output."
-}
-
-Write-Host "Installing locked npm dependencies in app/open-skydive..."
+Write-Host "Skydive 2.0 standalone setup" -ForegroundColor Cyan
+Write-Host "Installing locked-by-range frontend dependencies..."
 Push-Location $App
 try {
-  & npm ci --no-audit --no-fund
-  if ($LASTEXITCODE -ne 0) { Fail "npm ci failed. See the npm error above." }
+  & npm install --no-audit --no-fund
+  if ($LASTEXITCODE -ne 0) { Fail "npm install failed. Review the output above." }
+  Write-Host "Checking the Rust desktop manifest..."
+  & cargo metadata --no-deps --format-version 1 --manifest-path "src-tauri\Cargo.toml" | Out-Null
+  if ($LASTEXITCODE -ne 0) { Fail "Cargo could not read the native application manifest." }
 } finally {
   Pop-Location
 }
 Write-Host ""
-Write-Host "Setup complete. Start with: .\scripts\doctor.ps1 and .\scripts\start.ps1"
+Write-Host "Setup complete. Run .\scripts\doctor.ps1 and then .\scripts\start.ps1"

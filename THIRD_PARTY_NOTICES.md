@@ -1,9 +1,7 @@
-# Third-party source notices
+# Third-party notices
 
-The application under `app/open-skydive` is a Git submodule sourced from:
+Phase 1 is an independently authored application. It does not bundle, vendor or submodule any of the reviewed Skydive/desktop-agent applications.
 
-https://github.com/Valen-Team/open-skydive
+No source code from the ten reviewed repositories was copied into Phase 1. The repositories were used as architecture and feature references only. Their licenses and the specific reuse policy are documented in [LICENSES.md](LICENSES.md).
 
-Pinned commit: `0cbc23a18377c9a5d6bf93a0c113cb78dff386c5`
-
-Its own Apache License 2.0, project notices, dependency licences and history remain in that submodule. The root repository does not replace or relicense that source. Review the pinned submodule's current `LICENSE`, `NOTICE` files and dependency metadata before redistributing a packaged build.
+Rust and npm dependencies retain their own upstream licenses in their respective package metadata. Before distributing installers, regenerate and review the full dependency license inventory rather than assuming that the project's Apache-2.0 license overrides dependency licenses.

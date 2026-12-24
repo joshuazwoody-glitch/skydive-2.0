@@ -5,7 +5,7 @@ Desktop.ini
 .env.*
 !.env.example
 node_modules/
-app/open-skydive/node_modules/
-app/open-skydive/out/
-app/open-skydive/dist/
-app/open-skydive/src-tauri/target/
+apps/desktop/node_modules/
+apps/desktop/dist/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/schemas/

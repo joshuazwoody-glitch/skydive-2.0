@@ -1,32 +1,33 @@
-# Open Skydive ecosystem review
+# Desktop-agent ecosystem review
 
-Checked 2026-12-23. These are independent desktop-agent projects that appeared in GitHub searches for Open Skydive/Skydive. They are not interchangeable modules and most are not forks of one another. Star counts below are the counts observed during the review, not a quality score.
+This review informed the feature roadmap. These repositories are distinct end-user desktop agents, not plug-in modules that can safely be stacked together. The new Skydive 2.0 architecture uses selected feature ideas and ports isolated functionality only when it can be independently tested and its exact source license verified.
 
-| Project | Stars observed | Licence | Platform evidence | Decision |
-|---|---:|---|---|---|
-| [Anil-matcha/open-skydive](https://github.com/Anil-matcha/open-skydive) | 4,791 | MIT | README install/source path targets macOS 14+ Apple silicon | Not selected: not the right Windows-first base |
-| [MiG-NJU/MiniSkydive](https://github.com/MiG-NJU/MiniSkydive) | 910 | Apache-2.0 | Windows 10/11 x64 installer and CI; Windows described as preview | Reference for real-time voice/vision and Windows overlay ideas |
-| [Valen-Team/open-skydive](https://github.com/Valen-Team/open-skydive) | 674 | Apache-2.0 | Windows x64 installer, source, CI and local-model setup | **Selected active app**: best fit across Windows support, local model path and approval flow |
-| [Mars-CRM-Agent/OpenSkydive](https://github.com/Mars-CRM-Agent/OpenSkydive) | 312 | MIT | macOS available, Windows 11 preview | Reference only |
-| [ThinkFlowLab/openSkydive](https://github.com/ThinkFlowLab/openSkydive) | 283 | Apache-2.0 | Windows-supported Tauri app, Windows CI and installers | Reference for desktop shell/build pipeline; its Python private-mode check explicitly documents limitations, so it is not blindly merged |
-| [Steelman-Labs/open-skydive](https://github.com/Steelman-Labs/open-skydive) | 210 | Apache-2.0 | macOS-focused | Not selected for Windows |
-| [nafisfaysal/OpenSkydive](https://github.com/nafisfaysal/OpenSkydive) | 191 | MIT | macOS-focused | Not selected for Windows |
-| [TianyuCodings/NanoSkydive](https://github.com/TianyuCodings/NanoSkydive) | 124 | MIT | macOS/Linux; not Windows-first | Reference for small agent loop only |
-| [UllrAI/OpenSkydive](https://github.com/UllrAI/OpenSkydive) | 67 | Apache-2.0 | macOS native app | Not selected for Windows |
-| [Rikinshah787/open-skydive](https://github.com/Rikinshah787/open-skydive) | 48 | Apache-2.0 | macOS primary, Linux experimental, Windows early | Reference for remote/phone and realtime concepts, not main Windows base |
+## Ten selected repositories
 
-An additional candidate, [walidboulanouar/freefall](https://github.com/walidboulanouar/freefall), is MIT-licensed and has a Windows preview build, but its README positions macOS as the primary platform. It was reviewed as an extra reference.
+| Repository | Feature or architecture idea selected | Phase 1 status |
+|---|---|---|
+| [walidboulanouar/freefall](https://github.com/walidboulanouar/freefall) | Low-latency observe/act/re-observe loop with separate planning and fast action lanes | Design reference; streaming and fast lane planned |
+| [Anil-matcha/open-skydive](https://github.com/Anil-matcha/open-skydive) | Typed action interface and MCP interoperability | Design reference; MCP planned |
+| [ThinkFlowLab/openSkydive](https://github.com/ThinkFlowLab/openSkydive) | Accessibility-aware perception combined with visual context | Design reference; Windows UI Automation planned |
+| [Valen-Team/open-skydive](https://github.com/Valen-Team/open-skydive) | Local-first workflows and user-visible action approvals | Design reference only; its application is not included |
+| [MiG-NJU/MiniSkydive](https://github.com/MiG-NJU/MiniSkydive) | Desktop overlay and local speech/vision interaction ideas | Design reference; voice planned |
+| [Mars-CRM-Agent/OpenSkydive](https://github.com/Mars-CRM-Agent/OpenSkydive) | Parallel agent sessions with independent action lanes | Design reference; scheduler planned |
+| [aryamthecodebreaker/openskydive](https://github.com/aryamthecodebreaker/openskydive) | Privacy boundaries and user takeover | Design reference; stop and local endpoint checks implemented |
+| [Konohamaru04/Computer-Use-Agent](https://github.com/Konohamaru04/Computer-Use-Agent) | Windows-native element discovery as a design reference | **No code copied. Design-reference-only because no license was identified.** |
+| [zhuaqian/ZhuaQianDesktop](https://github.com/zhuaqian/ZhuaQianDesktop) | Plan → approval → execution → audit pipeline | Backend approval gate and in-memory audit implemented |
+| [approximatelabs/OpenSkydive](https://github.com/approximatelabs/OpenSkydive) | Short-horizon visual feedback loop and fast correction | One-action planner and post-action recapture implemented; streaming planned |
 
-## Why not merge all ten source trees?
+An additional reference reviewed was [walidboulanouar/freefall](https://github.com/walidboulanouar/freefall); the list above includes it as the first candidate because it contributes a distinct real-time architecture idea. Repository names overlap and do not imply shared ownership or common lineage.
 
-These are competing end-user applications, not plug-in libraries. They each implement their own desktop capture, native input, permissions, event loop, model protocol, action policy and app lifecycle. Combining these internals mechanically would create duplicate input drivers and conflicting permission/safety behavior. It would also multiply licensing, dependency and test obligations.
+## License and reuse procedure
 
-The chosen approach is to use one complete app as the actual product, pin it to a tested commit, and preserve the other projects as documented implementation references. A feature should be ported only as an isolated change with its own licence review and Windows test—not copied wholesale.
+No source code from these ten repositories is copied into the Phase 1 application. The initial code is independently authored using Tauri, React, Rust and their package dependencies. The root project uses the Apache License 2.0; third-party dependency licenses remain separate.
 
-## Selected app pin
+Before copying any future source module, record:
+1. Exact repository URL and commit SHA.
+2. Exact source file paths and whether the upstream license actually covers them.
+3. Required MIT copyright/permission notices or Apache-2.0 license, attribution and NOTICE material.
+4. Changes made to copied files.
+5. Dependency licenses and Windows tests for the reused module.
 
-- Repository: https://github.com/Valen-Team/open-skydive
-- Commit: `0cbc23a18377c9a5d6bf93a0c113cb78dff386c5`
-- Upstream CI at that commit: https://github.com/Valen-Team/open-skydive/actions/runs/51483980275
-- Licence: Apache-2.0
-- Source location: `app/open-skydive`
+A repository with no license is not available for source reuse. `Konohamaru04/Computer-Use-Agent` is design-reference-only.

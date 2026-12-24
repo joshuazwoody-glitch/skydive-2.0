@@ -1,30 +1,35 @@
 # Project status
 
-Checked: 2026-12-23.
+Updated: 2026-12-24.
 
 ## Active product
 
-The active product is the Windows-capable Open Skydive desktop-agent source at:
-`app/open-skydive`
+The active product is now a new standalone Tauri 2 + React + Rust application under `apps/desktop`.
 
-Pinned source:
-`0cbc23a18377c9a5d6bf93a0c113cb78dff386c5`
+The former `app/open-skydive` Git submodule is being removed from the active application tree. The existing archive branch and Git history remain separate references; neither is loaded or launched by the new app.
 
-Upstream reports package version `0.6.4` at that pin. This is an upstream application, preserved as its own Git submodule with its own history and Apache-2.0 licence. The root repository supplies the product selection, Windows bootstrap commands, local setup/privacy guidance and a Windows CI entry point.
+## Phase 1 implementation
 
-## What is verified before this repository's first run
+The initial source implementation contains:
+- A real desktop shell and local task cockpit.
+- Explicit screen capture and local screenshot preview.
+- An OpenAI-compatible vision request restricted in Rust to a loopback HTTP endpoint.
+- Structured one-action proposals for click, type text and scroll.
+- Server-side validation and one-use approvals.
+- Reject and emergency-stop pathways.
+- Post-action screenshot capture and a bounded in-memory activity history.
+- PowerShell setup/start/doctor/test scripts.
+- A Windows CI workflow that builds and tests the standalone app.
 
-- The selected upstream source commit had a successful upstream CI run:
-  https://github.com/Valen-Team/open-skydive/actions/runs/51483980275
-- Its upstream CI configuration includes unit tests on Windows.
-- Its v0.6.4 release provides Windows x64 packaging, but its Windows installer is documented as unsigned.
+## Verification state
 
-## What still needs this repository's own run
+The initial source files have been written to the repository's Git object database. The branch build has not yet been verified. The first Windows workflow run must confirm:
+- npm dependency installation and frontend test/build.
+- Rust compilation and unit tests.
+- Tauri Windows NSIS bundle creation.
 
-- The new root/submodule structure needs its first GitHub Actions run.
-- The setup and start scripts need to be run on a real Windows machine.
-- Desktop-control permissions and at least one blank-window interaction need to be tested on the target PC.
-- The selected local vision model must be downloaded and checked on the target PC.
-- A source-based Windows installer has not been built or signed by this repository.
+Real desktop interaction must then be checked on a Windows machine with a supported local vision model. Do not call Phase 1 complete or the installer tested until those checks succeed.
 
-Do not call this complete or production-certified until those checks pass. The previous network-monitoring aggregate is preserved on its archive branch and is not part of this active desktop-agent project.
+## Known unfinished parts
+
+Accessibility-tree discovery, multi-display targeting, keyboard shortcuts and drag/drop, live streaming, voice, persistent memory, multi-agent sessions, MCP and rollback are later milestones.
