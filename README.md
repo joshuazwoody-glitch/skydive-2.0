@@ -11,7 +11,7 @@ A free, self-hosted consolidation of the Skydive network-topology and flow-obser
 - The original REST API, WebSocket graph/flow channels, CLI, and Python client contracts.
 - Existing topology and flow probes, including capabilities present in the source registries but not enumerated in the high-level docs.
 - The embedded legacy WebUI while the separate next-generation UI is evaluated for feature parity.
-- Companion tools for Grafana metrics, flow matrices, flow export pipelines, probe extensions, collectd metrics, and Kubernetes deployment.
+- Companion tools for Grafana metrics, flow matrices, flow export pipelines, probe extensions, collectd metrics, Ansible automation, and Kubernetes/OpenStack deployment.
 
 ## Repository layout
 
@@ -52,6 +52,17 @@ git submodule update --init --recursive
 
 On Windows, use Git for Windows or PowerShell for repository operations. Network probes that depend on Linux facilities (for example, Linux netlink, network namespaces, eBPF, or packet capture) should be exercised with a suitable Linux agent/VM; a Windows checkout alone does not make those host probes available.
 
+## Build and verify
+
+After cloning the recursive submodules, use the root Makefile on a Unix-like shell:
+
+    make audit
+    make probe-inventory
+    make core-build
+    make core-test
+
+See [build profiles](docs/BUILD_PROFILES.md) for UI, Grafana, Python and operator environments. These commands are component-specific; they do not claim every optional integration has been built.
+
 ## Run the original engine
 
 The engine's own deployment instructions remain authoritative. Start with the [official Skydive documentation](https://skydive.network/documentation) and the [upstream README](https://github.com/skydive-project/skydive). The upstream repository includes Docker Compose, Kubernetes, Ansible, and all-in-one deployment assets.
@@ -74,6 +85,7 @@ Do not expose an analyzer or packet-capture agent to untrusted networks. Configu
 - [Architecture and boundaries](docs/ARCHITECTURE.md)
 - [License audit](docs/LICENSE_AUDIT.md)
 - [Dependency audit](docs/DEPENDENCY_AUDIT.md)
+- [Build profiles](docs/BUILD_PROFILES.md)
 - [Merge and execution plan](docs/MERGE_PLAN.md)
 - [Pinned upstream inventory](UPSTREAMS.md)
 
