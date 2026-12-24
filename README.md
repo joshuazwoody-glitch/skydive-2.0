@@ -2,7 +2,7 @@
 
 A free, self-hosted consolidation of the Skydive network-topology and flow-observability ecosystem.
 
-**Current status:** research baseline and source-preserving workspace scaffold. This repository does not claim that every companion integration has already been modernized or tested. The original Skydive engine remains the compatibility source of truth.
+**Current status:** source-preserving consolidation with pinned upstream components, research/audit documents, reusable skills, CI integrity checks, and a first executable read-only compatibility harness. The companion integrations have not all been modernized or runtime-tested. The original Skydive engine remains the compatibility source of truth.
 
 ## What this project preserves
 
@@ -30,6 +30,7 @@ deployment/tripleo-inventory/      # OpenStack TripleO deployment helpers
 docs/                             # research, feature parity, licensing and merge plan
 skills/                           # repeatable documentation, merge, build and module workflows
 scripts/                          # bootstrap and repository audit helpers
+tools/compat-smoke/               # read-only REST/WebSocket compatibility test client
 ```
 
 The integration projects remain independently buildable. They are not forced into a single Go module, npm package, or Python environment.
@@ -58,10 +59,11 @@ After cloning the recursive submodules, use the root Makefile on a Unix-like she
 
     make audit
     make probe-inventory
+    make compat-test
     make core-build
     make core-test
 
-See [build profiles](docs/BUILD_PROFILES.md) for UI, Grafana, Python and operator environments. These commands are component-specific; they do not claim every optional integration has been built.
+Use `make compat-smoke ARGS="--url http://127.0.0.1:8082"` to run read-only checks against a live analyzer. See [the compatibility smoke test](tools/compat-smoke/README.md) and [build profiles](docs/BUILD_PROFILES.md) for details. These commands are component-specific; they do not claim every optional integration has been built.
 
 ## Run the original engine
 
@@ -81,6 +83,7 @@ Do not expose an analyzer or packet-capture agent to untrusted networks. Configu
 
 - [Research baseline](docs/RESEARCH.md)
 - [Feature parity matrix](docs/FEATURE_MATRIX.md)
+- [Compatibility smoke test](tools/compat-smoke/README.md)
 - [Ecosystem and fork catalog](docs/ECOSYSTEM_CATALOG.md)
 - [Architecture and boundaries](docs/ARCHITECTURE.md)
 - [License audit](docs/LICENSE_AUDIT.md)
