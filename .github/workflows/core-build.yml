@@ -68,6 +68,9 @@ jobs:
           npm --version
           protoc --version
 
+      - name: Preserve checked-in generated source files
+        run: make -C upstream/skydive touchlocalfiles
+
       - name: Build Skydive with upstream default options
         run: make -C upstream/skydive
 
