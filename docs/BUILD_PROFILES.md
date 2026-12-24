@@ -23,6 +23,8 @@ Run make help to see available targets. Run make probe-inventory after initializ
 | make bootstrap | Initialize recursive submodules | Requires Git and network access to public GitHub repositories |
 | make audit | Check submodule initialization, pin state and root license files | Does not scan transitive package licenses |
 | make probe-inventory | Verify expected agent/analyzer/flow probe names remain in the pinned core source | Static source-presence check; not a runtime capability test |
+| make compat-test | Run the compatibility smoke client's unit tests with an in-process fake analyzer | Does not require a live Skydive instance |
+| make compat-smoke ARGS="--url ..." | Run read-only topology, Gremlin, and capture-list checks against an analyzer | Requires a reachable analyzer; optional WebSocket check needs websocket-client |
 | make core-build | Run upstream make static | Native libraries, Go toolchain and build tags affect available probes |
 | make core-test | Run upstream Go unit tests | This is not a substitute for privileged functional capture tests |
 | make ui-build | Install and compile the next-generation UI | Old React/TypeScript/Material UI dependency set; legacy feature parity is incomplete |
@@ -30,6 +32,12 @@ Run make help to see available targets. Run make probe-inventory after initializ
 | make matrix-venv | Create .venv-flow-matrix and install the flow matrix | Graphviz must also be installed at OS level |
 
 The Makefile assumes a Unix-like shell. Windows users can use Git Bash or WSL for Make targets; the PowerShell script is provided for submodule bootstrap.
+
+## Compatibility smoke client
+
+The standard-library client under tools/compat-smoke checks GET /api/topology, POST /api/topology with G.V() and G.Flows().Limit(1), and GET /api/capture. It does not create captures or modify analyzer state. Add --websocket after installing tools/compat-smoke/requirements-websocket.txt to check the documented flow-subscriber handshake.
+
+Run make compat-test without a server. Run make compat-smoke ARGS="--url http://127.0.0.1:8082" against a live analyzer. Use SKYDIVE_USERNAME and SKYDIVE_PASSWORD environment variables for authentication rather than putting secrets into command history.
 
 ## Core engine
 
@@ -65,7 +73,7 @@ Keep the Go operators in their own module/toolchain. The old OpenShift operator 
 
 ## What has not been run yet
 
-The GitHub repository currently contains documentation, workflow scaffolding and pinned source links. A recursive checkout and component builds have not been executed in this remote repository-editing session. The first local/CI run should start with make bootstrap and make audit, then run only the build profiles required for the intended host.
+The GitHub Actions workflows verify submodule integrity, license-file presence, probe-name retention, and the compatibility client's unit tests. A recursive clone and native core/integration builds have not been executed in this remote editing environment; follow make bootstrap and make audit, then run the build profiles required for the intended host.
 
 
 ## Datastore backend
