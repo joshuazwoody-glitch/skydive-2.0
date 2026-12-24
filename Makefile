@@ -1,4 +1,4 @@
-.PHONY: help bootstrap audit core-build core-test ui-build grafana-build matrix-venv
+.PHONY: help bootstrap audit probe-inventory core-build core-test ui-build grafana-build matrix-venv
 
 PYTHON ?= python3
 NPM ?= npm
@@ -8,6 +8,7 @@ help:
 	@echo "Skydive 2.0 development targets:"
 	@echo "  make bootstrap     Initialize all pinned upstream submodules"
 	@echo "  make audit         Verify submodule pins and license files"
+	@echo "  make probe-inventory Check required probe names remain in the pinned core source"
 	@echo "  make core-build    Build the upstream static Skydive binary"
 	@echo "  make core-test     Run the upstream Go unit test target"
 	@echo "  make ui-build      Build the optional next-generation WebUI"
@@ -19,6 +20,9 @@ bootstrap:
 
 audit:
 	$(PYTHON) scripts/audit_repo.py
+
+probe-inventory:
+	$(PYTHON) scripts/check_probe_inventory.py
 
 core-build:
 	$(MAKE) -C upstream/skydive static
