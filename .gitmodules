@@ -1,0 +1,39 @@
+[submodule "upstream/skydive"]
+	path = upstream/skydive
+	url = https://github.com/skydive-project/skydive.git
+	branch = master
+
+[submodule "integrations/skydive-ui"]
+	path = integrations/skydive-ui
+	url = https://github.com/skydive-project/skydive-ui.git
+	branch = master
+
+[submodule "integrations/grafana-datasource"]
+	path = integrations/grafana-datasource
+	url = https://github.com/skydive-project/skydive-grafana-datasource.git
+	branch = master
+
+[submodule "integrations/flow-matrix"]
+	path = integrations/flow-matrix
+	url = https://github.com/skydive-project/skydive-flow-matrix.git
+	branch = master
+
+[submodule "integrations/flow-exporter"]
+	path = integrations/flow-exporter
+	url = https://github.com/skydive-project/skydive-flow-exporter.git
+	branch = master
+
+[submodule "integrations/probe-plugins"]
+	path = integrations/probe-plugins
+	url = https://github.com/skydive-project/skydive-plugins.git
+	branch = master
+
+[submodule "integrations/collectd-plugin"]
+	path = integrations/collectd-plugin
+	url = https://github.com/skydive-project/skydive-collectd-plugin.git
+	branch = master
+
+[submodule "deployment/golang-operator"]
+	path = deployment/golang-operator
+	url = https://github.com/skydive-project/skydive-golang-operator.git
+	branch = main
