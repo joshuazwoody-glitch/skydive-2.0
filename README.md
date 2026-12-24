@@ -24,7 +24,7 @@ cd skydive-2.0
 .\scripts\start.ps1
 ```
 
-Already cloned without submodules? Run `.scripts\setup.ps1` from the repository root. It initializes the pinned app source and installs its locked npm dependencies.
+Already cloned without submodules? Run `.\scripts\setup.ps1` from the repository root. It initializes the pinned app source and installs its locked npm dependencies.
 
 To run the app again later:
 
@@ -57,10 +57,10 @@ For a local-only setup:
 
 | PowerShell command | What it does |
 |---|---|
-| `.scripts\setup.ps1` | Initialize the exact app source pin and install dependencies |
-| `.scripts\start.ps1` | Start the desktop app |
-| `.scripts\doctor.ps1` | Show local readiness checks |
-| `.scripts\test.ps1` | Run the app's Node.js unit tests |
+| `.\scripts\setup.ps1` | Initialize the exact app source pin and install dependencies |
+| `.\scripts\start.ps1` | Start the desktop app |
+| `.\scripts\doctor.ps1` | Show local readiness checks |
+| `.\scripts\test.ps1` | Run the app's Node.js unit tests |
 
 Equivalent commands from `app/open-skydive`:
 `npm start`, `npm run doctor -- --json`, and `npm test`.
