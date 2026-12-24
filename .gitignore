@@ -1,23 +1,11 @@
-# Python environments and caches
-.venv/
-.venv-*/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-
-# Node build/install outputs
-node_modules/
-dist/
-.npm/
-
-# Go build/test outputs
-*.test
-coverage.out
-*.cover
-functionals.cover
-
-# Editor and OS files
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/
+Desktop.ini
+.env
+.env.*
+!.env.example
+node_modules/
+app/open-skydive/node_modules/
+app/open-skydive/out/
+app/open-skydive/dist/
+app/open-skydive/src-tauri/target/

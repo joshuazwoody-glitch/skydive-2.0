@@ -1,0 +1,41 @@
+name: Windows desktop-agent CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-tests:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout the repository and pinned app source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/open-skydive/package-lock.json
+
+      - name: Install locked dependencies
+        working-directory: app/open-skydive
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Run upstream unit tests on Windows
+        working-directory: app/open-skydive
+        run: npm test

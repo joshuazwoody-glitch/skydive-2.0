@@ -1,107 +1,86 @@
-# Skydive 2.0
+# Skydive 2.0 — free, local-first desktop agent
 
-A free, self-hosted consolidation of the Skydive network-topology and flow-observability ecosystem.
+**This is the desktop-agent project. It is not the unrelated legacy Skydive network-topology analyzer.**
 
-**Current status:** source-preserving consolidation with pinned upstream components, research/audit documents, reusable skills, CI integrity checks, and a first executable read-only compatibility harness. The companion integrations have not all been modernized or runtime-tested. The original Skydive engine remains the compatibility source of truth.
+Skydive 2.0 packages a Windows-capable desktop-agent codebase: [Open Skydive by Valen Team](https://github.com/Valen-Team/open-skydive), pinned to a source revision whose upstream CI passed. It can interpret a task, observe a selected screen area, and interact with desktop apps through its approval and takeover controls.
 
-## What this project preserves
+The complete application source is in `app/open-skydive/` as a Git submodule. Clone recursively or run the setup script so the source is present.
 
-- Distributed agents and analyzer architecture.
-- Live network topology, graph history, flow capture, flow enrichment, and Gremlin queries.
-- The original REST API, WebSocket graph/flow channels, CLI, and Python client contracts.
-- Existing topology and flow probes, including capabilities present in the source registries but not enumerated in the high-level docs.
-- The embedded legacy WebUI while the separate next-generation UI is evaluated for feature parity.
-- Companion tools for Grafana metrics, flow matrices, flow export pipelines, probe extensions, collectd metrics, Ansible automation, and Kubernetes/OpenStack deployment.
+## Start on Windows 10/11 x64
 
-## Repository layout
+Requirements:
+- Git for Windows
+- Node.js **22.12 or newer**
+- npm (included with Node.js)
+- Internet access for the first source/dependency download
 
-```text
-upstream/skydive/                  # authoritative engine, agent, analyzer, CLI, API and embedded UI
-integrations/skydive-ui/           # next-generation UI; optional until parity is demonstrated
-integrations/grafana-datasource/   # legacy Grafana datasource; compatibility review required
-integrations/flow-matrix/          # Python service-communication matrix
-integrations/flow-exporter/        # WebSocket-to-pipeline flow export framework
-integrations/probe-plugins/        # sample and memory probe plugin examples
-integrations/collectd-plugin/      # collectd metrics sender
-integrations/ansible-collection/   # separately licensed Ansible modules and lookup plugin
-deployment/golang-operator/        # Kubernetes/OpenShift deployment operator
-deployment/openshift-operator-legacy/ # older CRD-based OpenShift operator
-deployment/tripleo-inventory/      # OpenStack TripleO deployment helpers
-docs/                             # research, feature parity, licensing and merge plan
-skills/                           # repeatable documentation, merge, build and module workflows
-scripts/                          # bootstrap and repository audit helpers
-tools/compat-smoke/               # read-only REST/WebSocket compatibility test client
-```
+From PowerShell:
 
-The integration projects remain independently buildable. They are not forced into a single Go module, npm package, or Python environment.
-
-## Get the source
-
-Clone with the pinned upstream projects:
-
-```bash
+```powershell
 git clone --recurse-submodules https://github.com/joshuazwoody-glitch/skydive-2.0.git
 cd skydive-2.0
+.\scripts\setup.ps1
+.\scripts\doctor.ps1
+.\scripts\start.ps1
 ```
 
-If the repository was cloned without submodules:
+Already cloned without submodules? Run `.scripts\setup.ps1` from the repository root. It initializes the pinned app source and installs its locked npm dependencies.
 
-```bash
-git submodule sync --recursive
-git submodule update --init --recursive
+To run the app again later:
+
+```powershell
+.\scripts\start.ps1
 ```
 
-On Windows, use Git for Windows or PowerShell for repository operations. Network probes that depend on Linux facilities (for example, Linux netlink, network namespaces, eBPF, or packet capture) should be exercised with a suitable Linux agent/VM; a Windows checkout alone does not make those host probes available.
+## Free and local mode
 
-## Build and verify
+You can use the built-in practice canvas and supported local commands without an API key. For AI vision over your desktop, connect a local vision model through **Ollama** or **LM Studio** in the app's model settings. Use the app's local-model recommendation/check flow rather than assuming a model that works on another PC will fit yours.
 
-After cloning the recursive submodules, use the root Makefile on a Unix-like shell:
+For a local-only setup:
+1. Choose a local Ollama or LM Studio model that supports images/vision and tool calls.
+2. Use **Single** mode and keep hosted/cloud verification and live cloud features off.
+3. Do not add a hosted API key. Local speech recognition is bundled with the app release.
+4. Keep model downloads and local caches in mind; they take disk space and RAM.
 
-    make audit
-    make probe-inventory
-    make compat-test
-    make core-build
-    make core-test
+**A text-only model is not automatically a screen-vision model.** The desktop agent needs a model that accepts images. The app's model setup can scan a local service and check image support before you use it.
 
-Use `make compat-smoke ARGS="--url http://127.0.0.1:8082"` to run read-only checks against a live analyzer. See [the compatibility smoke test](tools/compat-smoke/README.md) and [build profiles](docs/BUILD_PROFILES.md) for details. These commands are component-specific; they do not claim every optional integration has been built.
+## Safe first run
 
-## Run the original engine
+- Start with the offline practice canvas before granting desktop permissions.
+- Use a blank test window, not a personal inbox, financial account, password manager or private document.
+- Keep action approval enabled. Review every action, and use **Esc** to interrupt. The app documents **Esc twice** as the desktop-control exit shortcut.
+- Do not leave it unattended to send messages, submit forms, buy things, delete data or make account changes.
+- Keep MCP integration disabled unless you deliberately configure it. Some visual MCP functions can send screen images to the configured Valen service; that is not the local-only path.
+- Do not run the app elevated as Administrator.
 
-The engine's own deployment instructions remain authoritative. Start with the [official Skydive documentation](https://skydive.network/documentation) and the [upstream README](https://github.com/skydive-project/skydive). The upstream repository includes Docker Compose, Kubernetes, Ansible, and all-in-one deployment assets.
+## Commands
 
-Do not expose an analyzer or packet-capture agent to untrusted networks. Configure authentication and network access controls before using it outside a trusted lab.
+| PowerShell command | What it does |
+|---|---|
+| `.scripts\setup.ps1` | Initialize the exact app source pin and install dependencies |
+| `.scripts\start.ps1` | Start the desktop app |
+| `.scripts\doctor.ps1` | Show local readiness checks |
+| `.scripts\test.ps1` | Run the app's Node.js unit tests |
 
-## Compatibility rules
+Equivalent commands from `app/open-skydive`:
+`npm start`, `npm run doctor -- --json`, and `npm test`.
 
-1. Do not remove or silently rename upstream REST routes, WebSocket message types, graph metadata, flow fields, Gremlin steps, capture types, or probe names.
-2. Preserve the core's embedded UI until the next-generation UI passes a documented feature-parity review.
-3. Keep integrations in their own build contexts until dependency and runtime compatibility tests justify consolidation.
-4. Pin every upstream submodule to a specific commit. Updates require a source/license/dependency review and a regression run.
-5. Add a new module only when the official-docs checklist and source inventory demonstrate a real gap. Do not duplicate a capability already present in the engine.
+## What this repository pins
 
-## Research and implementation plan
+- App: [Valen-Team/open-skydive](https://github.com/Valen-Team/open-skydive)
+- App source commit: `0cbc23a18377c9a5d6bf93a0c113cb78dff386c5`
+- Upstream package version at that pin: `0.6.4`
+- Upstream licence: Apache-2.0 (retained in the submodule)
+- Root Windows CI: checks out the submodule and runs the upstream Node test suite on Windows.
 
-- [Research baseline](docs/RESEARCH.md)
-- [Feature parity matrix](docs/FEATURE_MATRIX.md)
-- [Compatibility smoke test](tools/compat-smoke/README.md)
-- [Ecosystem and fork catalog](docs/ECOSYSTEM_CATALOG.md)
-- [Architecture and boundaries](docs/ARCHITECTURE.md)
-- [License audit](docs/LICENSE_AUDIT.md)
-- [Dependency audit](docs/DEPENDENCY_AUDIT.md)
-- [Datastore compatibility](docs/DATASTORE_COMPATIBILITY.md)
-- [Deployment security](docs/DEPLOYMENT_SECURITY.md)
-- [Build profiles](docs/BUILD_PROFILES.md)
-- [Merge and execution plan](docs/MERGE_PLAN.md)
-- [Pinned upstream inventory](UPSTREAMS.md)
-- [Upstream pin maintenance](docs/UPSTREAM_MAINTENANCE.md)
+The original network-observability experiment was preserved on branch `archive/network-observability-2026-12-23`; it is not the active product.
 
-## Reusable workflows
+## Known limits
 
-- [Documentation audit](skills/docs-audit/SKILL.md)
-- [Repository intake and merge](skills/repo-intake/SKILL.md)
-- [Build and regression testing](skills/build-test/SKILL.md)
-- [New module development](skills/module-development/SKILL.md)
+This repository pins and packages an upstream open-source desktop agent; it does not claim to be an independently rewritten or officially affiliated OpenAI product. Some features depend on the permissions and model provider you choose. Windows automation must still be tested on the actual Windows machine and target apps. Local inference speed and capability depend on the installed vision model and available RAM/VRAM.
 
-## License
-
-The original Skydive engine and most selected companion projects are distributed under Apache-2.0. The Ansible collection is GPL-3.0 and remains a separately licensed submodule. Submodule licenses and notices are not replaced by the root repository's license; see [the license audit](docs/LICENSE_AUDIT.md) before redistributing a combined build.
+See:
+- [Ecosystem review and selection](docs/ECOSYSTEM_REVIEW.md)
+- [Local setup and privacy notes](docs/LOCAL_SETUP.md)
+- [Current verification status](docs/STATUS.md)
+- [Security notes](SECURITY.md)
