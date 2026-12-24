@@ -25,6 +25,9 @@ Add pinned submodules:
 - integrations/probe-plugins
 - integrations/collectd-plugin
 - deployment/golang-operator
+- deployment/openshift-operator-legacy
+- deployment/tripleo-inventory
+- integrations/ansible-collection (independent GPL-3.0 component)
 
 The root README and bootstrap helper must document recursive submodule checkout. Keep independent histories and each project's own build instructions.
 
