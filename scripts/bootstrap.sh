@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-ROOT_DIR="$(git rev-parse --show-toplevel)"
-cd "$ROOT_DIR"
-
 if ! command -v git >/dev/null 2>&1; then
   echo "ERROR: Git is required. Install Git and rerun this script." >&2
   exit 127
+fi
+
+ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT_DIR"
+
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "ERROR: Run this script inside a cloned Skydive 2.0 repository." >&2
+  exit 2
 fi
 
 if [[ ! -f .gitmodules ]]; then
