@@ -45,9 +45,23 @@ Create explicit profiles:
 6. **Kubernetes/OpenShift:** build the operator separately and validate CRDs against the selected core release.
 7. **Datastore:** test the pinned core against a pinned OpenSearch version; keep it experimental until graph/flow history and index behavior match the supported baseline.
 
-## Phase 3 — Compatibility test harness
+## Phase 3 — Compatibility test harness (first slice implemented)
 
-Add tests before refactoring:
+Implemented in the initial execution pass:
+
+- Static probe-name inventory guard and CI step.
+- Read-only REST compatibility client for topology dump, Gremlin topology, Gremlin flow query and capture listing.
+- Optional flow WebSocket handshake check.
+- Unit tests using an in-process fake HTTP analyzer and a dedicated GitHub Actions workflow.
+
+Still required before declaring full API parity:
+
+- OpenAPI/Swagger schema snapshots and route/method comparison.
+- Graph WebSocket event round-trip and full flow WebSocket JSON/Protobuf payload tests.
+- Capture create/delete tests in a disposable isolated analyzer (not run by the read-only smoke client).
+- Historical graph/flow datastore tests and analyzer/agent end-to-end tests.
+
+Add further tests before refactoring:
 
 - Probe and capture-type registry snapshot.
 - Graph node/edge schema fixtures.
