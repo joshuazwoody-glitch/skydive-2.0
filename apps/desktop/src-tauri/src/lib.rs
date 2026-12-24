@@ -199,10 +199,6 @@ fn display_list() -> Result<Vec<Screen>, String> {
     Screen::all().map_err(|e| format!("Could not enumerate displays: {e}"))
 }
 
-fn default_display_index(screens: &[Screen]) -> usize {
-    screens.iter().position(|screen| screen.display_info.is_primary).unwrap_or(0)
-}
-
 fn capture_frame(display_index: usize) -> Result<ScreenFrame, String> {
     let screens = display_list()?;
     let screen = screens.get(display_index)

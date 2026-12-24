@@ -4,6 +4,12 @@ use uuid::Uuid;
 
 const MAX_ENTRIES: usize = 1_000;
 const MAX_CONTENT_CHARS: usize = 4_000;
+const STOPWORDS: &[&str] = &[
+    "the", "and", "for", "with", "this", "that", "from", "into", "your",
+    "you", "are", "was", "were", "have", "has", "had", "not", "but",
+    "open", "check", "please", "then", "there", "their", "about", "over",
+    "under", "after", "before", "latest", "some", "any", "all", "one",
+];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MemoryEntry {
@@ -74,7 +80,7 @@ pub fn search(app_data_dir: &Path, query: &str) -> Result<Vec<MemoryEntry>, Stri
     }
     let tokens: Vec<String> = query
         .split(|character: char| !character.is_alphanumeric())
-        .filter(|token| token.chars().count() >= 3)
+        .filter(|token| token.chars().count() >= 3 && !STOPWORDS.contains(token))
         .map(str::to_lowercase)
         .collect();
     if tokens.is_empty() {
