@@ -23,7 +23,10 @@ integrations/flow-matrix/          # Python service-communication matrix
 integrations/flow-exporter/        # WebSocket-to-pipeline flow export framework
 integrations/probe-plugins/        # sample and memory probe plugin examples
 integrations/collectd-plugin/      # collectd metrics sender
+integrations/ansible-collection/   # separately licensed Ansible modules and lookup plugin
 deployment/golang-operator/        # Kubernetes/OpenShift deployment operator
+deployment/openshift-operator-legacy/ # older CRD-based OpenShift operator
+deployment/tripleo-inventory/      # OpenStack TripleO deployment helpers
 docs/                             # research, feature parity, licensing and merge plan
 skills/                           # repeatable documentation, merge, build and module workflows
 scripts/                          # bootstrap and repository audit helpers
@@ -67,6 +70,7 @@ Do not expose an analyzer or packet-capture agent to untrusted networks. Configu
 
 - [Research baseline](docs/RESEARCH.md)
 - [Feature parity matrix](docs/FEATURE_MATRIX.md)
+- [Ecosystem and fork catalog](docs/ECOSYSTEM_CATALOG.md)
 - [Architecture and boundaries](docs/ARCHITECTURE.md)
 - [License audit](docs/LICENSE_AUDIT.md)
 - [Dependency audit](docs/DEPENDENCY_AUDIT.md)
@@ -82,4 +86,4 @@ Do not expose an analyzer or packet-capture agent to untrusted networks. Configu
 
 ## License
 
-The original Skydive engine and the selected upstream companion projects are distributed under Apache-2.0. Their source repositories are kept as independent submodules so their individual license and notice files remain intact. See [the license audit](docs/LICENSE_AUDIT.md) before redistributing a combined build.
+The original Skydive engine and most selected companion projects are distributed under Apache-2.0. The Ansible collection is GPL-3.0 and remains a separately licensed submodule. Submodule licenses and notices are not replaced by the root repository's license; see [the license audit](docs/LICENSE_AUDIT.md) before redistributing a combined build.
