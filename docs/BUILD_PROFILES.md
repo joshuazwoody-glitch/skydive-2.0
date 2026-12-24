@@ -66,3 +66,8 @@ Keep the Go operators in their own module/toolchain. The old OpenShift operator 
 ## What has not been run yet
 
 The GitHub repository currently contains documentation, workflow scaffolding and pinned source links. A recursive checkout and component builds have not been executed in this remote repository-editing session. The first local/CI run should start with make bootstrap and make audit, then run only the build profiles required for the intended host.
+
+
+## Datastore backend
+
+Skydive's existing Elasticsearch storage path remains the baseline. OpenSearch is an Apache-2.0 candidate for a self-hosted open-source profile, but it is not yet certified as a drop-in replacement. Follow docs/DATASTORE_COMPATIBILITY.md and run the full graph/flow/history contract test before using it for persistent deployments.
