@@ -1,0 +1,27 @@
+name: Repository integrity
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submodules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with pinned submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verify recorded upstreams
+        run: python scripts/audit_repo.py
