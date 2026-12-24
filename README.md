@@ -85,6 +85,7 @@ Do not expose an analyzer or packet-capture agent to untrusted networks. Configu
 - [Architecture and boundaries](docs/ARCHITECTURE.md)
 - [License audit](docs/LICENSE_AUDIT.md)
 - [Dependency audit](docs/DEPENDENCY_AUDIT.md)
+- [Datastore compatibility](docs/DATASTORE_COMPATIBILITY.md)
 - [Build profiles](docs/BUILD_PROFILES.md)
 - [Merge and execution plan](docs/MERGE_PLAN.md)
 - [Pinned upstream inventory](UPSTREAMS.md)
