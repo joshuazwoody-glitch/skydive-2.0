@@ -8,9 +8,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: core-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   core-build-test:
     runs-on: ubuntu-22.04
+    env:
+      GOPATH: ${{ github.workspace }}/.gopath
     timeout-minutes: 40
     steps:
       - name: Checkout with pinned upstream sources
@@ -49,6 +55,11 @@ jobs:
             upstream/skydive/js/package-lock.json
             upstream/skydive/graffiti/js/package-lock.json
             upstream/skydive/statics/ui_v2/package-lock.json
+
+      - name: Prepare GOPATH
+        run: |
+          mkdir -p "$GOPATH/bin" "$GOPATH/pkg" "$GOPATH/src"
+          echo "$GOPATH/bin" >> "$GITHUB_PATH"
 
       - name: Print toolchain versions
         run: |
