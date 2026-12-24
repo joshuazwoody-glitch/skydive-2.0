@@ -4,32 +4,35 @@ Updated: 2026-12-24.
 
 ## Active product
 
-The active product is now a new standalone Tauri 2 + React + Rust application under `apps/desktop`.
+The active product is a standalone Tauri 2 + React + Rust application under `apps/desktop`. The former `Valen-Team/open-skydive` submodule is not in the active tree. No upstream desktop-agent application is launched or embedded.
 
-The former `app/open-skydive` Git submodule is being removed from the active application tree. The existing archive branch and Git history remain separate references; neither is loaded or launched by the new app.
+## Phase 1 and Phase 2 source features
 
-## Phase 1 implementation
+- Native desktop shell and React task cockpit.
+- Explicit multi-monitor capture and monitor-origin-aware click/scroll coordinates.
+- Bounded Windows UI Automation snapshot of the active foreground window.
+- Loopback-only local vision model connection.
+- Fast/deep model routing with Auto heuristic and manual override.
+- Single-action planner, one-use backend approvals, reject and emergency stop.
+- Explicit low-rate screen streaming to the local UI.
+- Optional Whisper tiny.en offline speech transcription.
+- Explicit user-authored persistent local memory with ranked keyword search and delete.
+- Windows setup/start/doctor/test scripts and Windows CI.
 
-The initial source implementation contains:
-- A real desktop shell and local task cockpit.
-- Explicit screen capture and local screenshot preview.
-- An OpenAI-compatible vision request restricted in Rust to a loopback HTTP endpoint.
-- Structured one-action proposals for click, type text and scroll.
-- Server-side validation and one-use approvals.
-- Reject and emergency-stop pathways.
-- Post-action screenshot capture and a bounded in-memory activity history.
-- PowerShell setup/start/doctor/test scripts.
-- A Windows CI workflow that builds and tests the standalone app.
+## Verification status
 
-## Verification state
+The initial standalone Phase 1 Windows workflow succeeded at:
+https://github.com/joshuazwoody-glitch/skydive-2.0/actions/runs/51600273916
 
-The initial source files have been written to the repository's Git object database. The branch build has not yet been verified. The first Windows workflow run must confirm:
-- npm dependency installation and frontend test/build.
-- Rust compilation and unit tests.
-- Tauri Windows NSIS bundle creation.
+That run verified the earlier standalone shell, initial Rust tests and initial NSIS installer. The accessibility, monitor-targeting, voice, streaming, routing and memory additions described here require a new Windows build and test run. A prior successful installer is not verification of later changes.
 
-Real desktop interaction must then be checked on a Windows machine with a supported local vision model. Do not call Phase 1 complete or the installer tested until those checks succeed.
+## Real-machine checks still needed
 
-## Known unfinished parts
+- Multi-monitor coordinate behavior, including negative origins, rotated screens and mixed DPI.
+- UI Automation snapshots across Win32, Chromium/Electron and UWP apps.
+- Microphone permission and offline transcription quality.
+- Live-preview flicker and memory/CPU usage.
+- Memory persistence across restarts and individual delete behavior.
+- Real inference with the user's local fast/deep vision models.
 
-Accessibility-tree discovery, multi-display targeting, keyboard shortcuts and drag/drop, live streaming, voice, persistent memory, multi-agent sessions, MCP and rollback are later milestones.
+Do not describe the new feature set as fully verified until its follow-up Windows workflow passes and the relevant real-device checks are performed.

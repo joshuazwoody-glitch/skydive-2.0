@@ -18,7 +18,7 @@ jobs:
   windows:
     name: Build, test and package standalone app
     runs-on: windows-latest
-    timeout-minutes: 50
+    timeout-minutes: 90
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -32,11 +32,26 @@ jobs:
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
-          # Runner uses the default MSVC toolchain.
 
-      - name: Install NSIS
+      - name: Install native build prerequisites
         shell: pwsh
-        run: choco install nsis -y --no-progress
+        run: |
+          choco install cmake nsis llvm -y --no-progress
+          $llvmBin = Join-Path $env:ProgramFiles 'LLVM\bin'
+          if (-not (Test-Path (Join-Path $llvmBin 'libclang.dll'))) {
+            throw "LLVM installation did not provide libclang.dll at $llvmBin"
+          }
+          "LIBCLANG_PATH=$llvmBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $llvmBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Verify native compiler prerequisites
+        shell: pwsh
+        run: |
+          clang --version
+          cmake --version
+          if (-not (Test-Path (Join-Path $env:LIBCLANG_PATH 'libclang.dll'))) {
+            throw "libclang.dll was not found in LIBCLANG_PATH"
+          }
 
       - name: Install frontend dependencies
         working-directory: apps/desktop

@@ -1,4 +1,4 @@
-# Install the standalone Skydive desktop application's frontend dependencies.
+# Install dependencies for the standalone Skydive desktop application.
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 $App = Join-Path $Root "apps\desktop"
@@ -8,14 +8,10 @@ function Fail([string]$Message) {
   exit 1
 }
 
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-  Fail "Node.js 22.12+ is required. Install Node.js LTS and reopen PowerShell."
-}
-if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
-  Fail "npm was not found. Repair your Node.js installation and reopen PowerShell."
-}
-if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
-  Fail "Rust is required for the native desktop runtime. Install Rust with rustup, then reopen PowerShell."
+foreach ($tool in @("node", "npm", "cargo", "rustc", "cmake", "clang")) {
+  if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
+    Fail "$tool is required. Install the Windows desktop development prerequisites, reopen PowerShell, and run setup again."
+  }
 }
 
 $NodeVersionText = (& node -p "process.versions.node").Trim()
@@ -24,8 +20,20 @@ if ($NodeVersion -lt [Version]"22.12.0") {
   Fail "Node.js 22.12+ is required. Current version: $NodeVersionText"
 }
 
+if (-not $env:LIBCLANG_PATH) {
+  $candidate = Join-Path $env:ProgramFiles "LLVM\bin"
+  if (Test-Path (Join-Path $candidate "libclang.dll")) {
+    $env:LIBCLANG_PATH = $candidate
+  }
+}
+if (-not $env:LIBCLANG_PATH -or -not (Test-Path (Join-Path $env:LIBCLANG_PATH "libclang.dll"))) {
+  Fail "libclang.dll was not found. Install LLVM/Clang and set LIBCLANG_PATH to the directory containing libclang.dll."
+}
+
 Write-Host "Skydive 2.0 standalone setup" -ForegroundColor Cyan
-Write-Host "Installing locked-by-range frontend dependencies..."
+Write-Host "Node: $NodeVersionText"
+Write-Host "libclang: $env:LIBCLANG_PATH"
+Write-Host "Installing frontend dependencies..."
 Push-Location $App
 try {
   & npm install --no-audit --no-fund

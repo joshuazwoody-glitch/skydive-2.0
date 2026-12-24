@@ -1,26 +1,30 @@
 # Skydive 2.0
 
-**A standalone, local-first Windows desktop agent.** This repository contains the application's own UI, Rust runtime, screen-capture layer, model connection, action contracts and approval system. It does not wrap or include another desktop-agent application as a submodule.
+**A standalone, local-first Windows desktop agent.** This repository contains the application's own React interface, Rust runtime, screen capture, Windows accessibility bridge, model router, action approvals and local data store. It does not wrap another desktop-agent application or use one as a submodule.
 
-Skydive takes one supervised step at a time:
+## What is implemented in the current source
 
-1. You describe a task.
-2. The app captures the screen only when you request it.
-3. A vision model running on your own computer proposes one small action.
-4. The proposed action is shown to you before execution.
-5. You approve or reject it. Approval is one-time and cannot be replayed.
-6. The app captures the screen again after execution so you can inspect the result.
-
-Phase 1 supports screen capture and three approval-gated actions: click, type text and scroll. It is a foundation, not a claim that every planned desktop-agent feature is complete.
+- **Standalone desktop application:** Tauri 2 + React/TypeScript + Rust.
+- **Multi-monitor capture:** lists connected displays, lets you pick one, and translates local click coordinates using that monitor's virtual-desktop origin.
+- **Windows accessibility discovery:** reads a bounded UI Automation snapshot of the active foreground window, including control names, roles, IDs, enabled/focusable state and bounds. Password values are withheld. The snapshot is read-only.
+- **Local vision planning:** OpenAI-compatible chat-completions endpoint restricted in Rust to loopback HTTP.
+- **Fast/deep routing:** Auto uses a transparent task-complexity heuristic; Fast and Deep can be selected manually.
+- **Supervised desktop actions:** one click, typing or scroll proposal at a time with backend-held one-use approval, reject and emergency stop.
+- **Live preview:** explicitly started low-rate screenshot events sent to the local UI; no frame is automatically sent to the model.
+- **Offline voice:** optional English Whisper tiny.en model, downloaded only when requested and SHA-1 verified before use.
+- **Persistent local memory:** user-authored notes in the app-data folder, searchable and individually deletable. The app does not automatically save screenshots or conversations.
 
 ## Windows setup
 
 Requirements:
 - Windows 10/11 x64.
 - Node.js 22.12 or newer and npm.
-- Stable Rust via rustup, using the MSVC toolchain.
+- Stable Rust using rustup and the MSVC toolchain.
 - Microsoft C++ Build Tools / Visual Studio Build Tools with the C++ desktop workload.
+- CMake and LLVM/Clang, including `libclang.dll`.
 - WebView2 Runtime (normally already present on supported Windows installations).
+
+Set `LIBCLANG_PATH` to the folder containing `libclang.dll` when it is not installed at `%ProgramFiles%\LLVM\bin`.
 
 From PowerShell:
 
@@ -32,70 +36,52 @@ cd skydive-2.0
 .\scripts\start.ps1
 ```
 
-Run tests:
+Run checks with:
 
 ```powershell
 .\scripts\test.ps1
 ```
 
-The first native build downloads Rust crates and can take longer than later starts. The scripts do not install Docker, run as Administrator, or require a paid API key.
+No Docker or paid API key is required. The first native build compiles Rust, Tauri and Whisper's C++ runtime, so it can take longer and use disk space.
 
-## Connect a local vision model
+## Local vision models
 
-Phase 1 uses an OpenAI-compatible local chat-completions endpoint. Examples of local server base URLs include:
-
+The app uses an OpenAI-compatible local chat-completions endpoint. Common base URLs:
 - LM Studio: `http://127.0.0.1:1234/v1`
-- Ollama's OpenAI-compatible API: `http://127.0.0.1:11434/v1`
+- Ollama: `http://127.0.0.1:11434/v1`
 
-Enter the exact model identifier shown by your local server. The model must accept image input; text-only models cannot inspect the screen.
+Configure Fast and Deep vision model identifiers; they can be the same model. The Rust runtime rejects non-loopback endpoints. Screenshots are sent only when you press **Plan next step**.
 
-**Privacy boundary:** the Rust runtime rejects non-loopback endpoints. A screenshot is captured on this computer and sent to the local model only when you press **Plan next step**. The app does not contact a hosted AI provider in Phase 1.
+## Voice, live preview and memory
+
+- **Voice:** download Whisper tiny.en from the Offline voice panel. It is an optional English speech model of about 75 MiB. Press Record voice, speak a short task, then review the transcript in the task box before running it. Audio is transcribed locally and is not saved.
+- **Streaming:** start live preview to receive local screenshot events about once per second. The desktop window briefly hides for each frame so the preview sees the app behind Skydive; the window may blink slightly. Frames are not automatically sent to the model.
+- **Memory:** save notes explicitly. They are stored in a local `memory.json` file under the Skydive app-data directory. Search and delete notes in the app. Memory is opt-in and is never synced to a cloud service in this milestone.
 
 ## Safety model
 
-- No screen capture on application launch.
-- Every suggested action is presented before execution.
-- The approval identifier is generated and held by the Rust backend, expires when a new plan or stop occurs, and is consumed exactly once.
-- Click coordinates are checked against the captured display size.
-- Typed text and scroll amounts have hard limits.
-- Emergency stop clears every pending approval and interrupts multi-character typing between characters.
-- Only click, type text and scroll are available in this milestone. There is no shell, process-launch, file-deletion, purchase or send-message tool.
-- Action history is currently kept in memory; it is not silently written to disk.
+- No screen or microphone access occurs automatically on launch.
+- The app temporarily hides its own window during screen capture and accessibility inspection, then restores it.
+- The model may propose only one click, type-text or scroll action at a time.
+- Approval IDs are generated and held in Rust, expire when a new plan or stop occurs, and are consumed once.
+- Clicks and scrolls are checked against the selected display's dimensions. Coordinates are translated using that monitor's desktop origin.
+- Text and scroll amounts have hard limits.
+- Emergency stop clears pending approvals, stops preview and interrupts multi-character typing between characters.
+- Accessibility snapshots are read-only; no UIA control invocation is exposed.
+- No shell, process-launch, arbitrary file, payment or messaging tool is exposed.
 
-Review the actual text and coordinates before approving. The approval screen is a safety boundary, not a guarantee that an action is harmless. Start with a blank test window, do not use private accounts or sensitive documents for initial testing, and do not run the app elevated.
+Read each proposed action carefully. An approved click can still activate a consequential control. Start with an empty test window, do not test on private accounts or sensitive documents, and do not run the app elevated.
 
-## Phase 1 implementation
+## Known limitations
 
-| Area | Current implementation |
-|---|---|
-| Desktop shell | Tauri 2 + React + TypeScript |
-| Native runtime | Rust command layer |
-| Screen perception | Explicit primary/first-display screenshot capture |
-| Local AI | OpenAI-compatible vision endpoint restricted to loopback |
-| Action contract | One typed click, text or scroll proposal |
-| Approval | Backend-held, single-use proposal IDs |
-| Stop control | Clears pending proposals and interrupts typing |
-| Verification | Fresh screenshot after an approved action |
-| Audit | Bounded in-memory activity history |
+- UI Automation inspects the active foreground window and returns a bounded snapshot. Semantic click/invoke actions by AutomationId are not yet wired.
+- Multi-monitor origins are handled in code, but mixed-DPI and rotated display setups still need real-device validation.
+- Live preview is a low-rate screenshot stream, not a video codec or remote desktop.
+- Fast/deep Auto routing is a simple heuristic, not a trained model router.
+- Voice is short-clip English transcription, not always-on conversation or text-to-speech.
+- Memory uses ranked keyword matching, not embeddings or graph retrieval.
+- Multi-agent scheduling, MCP, durable audit logs and rollback remain future work.
 
-Not yet implemented: Windows UI Automation accessibility-tree discovery, multi-display targeting, voice input, continuous streaming, persistent memory, multiple agent sessions, MCP tools and rollback. Those are later milestones, not hidden behind nonfunctional UI controls.
+## Layout and licensing
 
-## Repository layout
-
-```text
-apps/desktop/
-  src/                 React task cockpit
-  src-tauri/src/       Native Rust runtime and action gate
-  src-tauri/           Tauri configuration and capabilities
-  tests/               Frontend smoke checks
-crates/                Reserved for future independently testable Rust modules
-docs/                  Architecture, security and milestone notes
-scripts/               Windows setup, start, doctor and test scripts
-.github/workflows/     Windows build and test pipeline
-```
-
-## Project and third-party licensing
-
-The project's original source is distributed under the Apache License 2.0 in `LICENSE`. See [LICENSES.md](LICENSES.md) for the repository review, dependency notices and reuse policy. No application source from the reviewed Skydive/desktop-agent repositories has been copied into Phase 1. The unlicensed `Konohamaru04/Computer-Use-Agent` remains design-reference-only.
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [SECURITY.md](SECURITY.md), and [docs/PHASE1.md](docs/PHASE1.md).
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PHASE1.md](docs/PHASE1.md), [docs/PHASE2.md](docs/PHASE2.md), [SECURITY.md](SECURITY.md), and [LICENSES.md](LICENSES.md). The unlicensed `Konohamaru04/Computer-Use-Agent` remains design-reference-only; no code or assets are copied from it.

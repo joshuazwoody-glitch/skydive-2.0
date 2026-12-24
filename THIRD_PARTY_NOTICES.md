@@ -1,7 +1,7 @@
 # Third-party notices
 
-Phase 1 is an independently authored application. It does not bundle, vendor or submodule any of the reviewed Skydive/desktop-agent applications.
+Skydive 2.0 is an independently authored application. It does not bundle, vendor or submodule any of the reviewed Skydive/desktop-agent apps.
 
-No source code from the ten reviewed repositories was copied into Phase 1. The repositories were used as architecture and feature references only. Their licenses and the specific reuse policy are documented in [LICENSES.md](LICENSES.md).
+No application source from the ten reviewed repositories is copied into the active product. The unlicensed `Konohamaru04/Computer-Use-Agent` remains design-reference-only; no source, assets or text from it are copied.
 
-Rust and npm dependencies retain their own upstream licenses in their respective package metadata. Before distributing installers, regenerate and review the full dependency license inventory rather than assuming that the project's Apache-2.0 license overrides dependency licenses.
+Direct and transitive library licenses remain those declared by their upstream packages. See [LICENSES.md](LICENSES.md). Before publishing a packaged build, regenerate and review the complete dependency license inventory. The Whisper model file is separately downloaded and checksum-verified; model-weight rights and notices are recorded in the license register.

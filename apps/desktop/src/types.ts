@@ -1,12 +1,48 @@
 export type ActionProposal =
-  | { kind: "click"; x: number; y: number; reason: string }
-  | { kind: "type_text"; text: string; reason: string }
-  | { kind: "scroll"; delta: number; reason: string };
+  | { kind: "click"; display_index: number; x: number; y: number; reason: string }
+  | { kind: "type_text"; display_index: number; text: string; reason: string }
+  | { kind: "scroll"; display_index: number; delta: number; reason: string };
 
 export interface ScreenFrame {
+  display_index: number;
+  display_id: number;
+  display_x: number;
+  display_y: number;
+  is_primary: boolean;
+  scale_factor: number;
   width: number;
   height: number;
   data_url: string;
+  captured_at_ms: number;
+}
+
+export interface DisplaySummary {
+  index: number;
+  display_id: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  scale_factor: number;
+  is_primary: boolean;
+}
+
+export interface AccessibilityNode {
+  control_type: string;
+  name: string | null;
+  automation_id: string | null;
+  enabled: boolean;
+  keyboard_focusable: boolean;
+  is_password: boolean;
+  offscreen: boolean;
+  depth: number;
+  bounds: { left: number; top: number; right: number; bottom: number } | null;
+}
+
+export interface AccessibilitySnapshot {
+  window_title: string;
+  nodes: AccessibilityNode[];
+  truncated: boolean;
   captured_at_ms: number;
 }
 
@@ -15,9 +51,14 @@ export interface PendingProposal {
   action: ActionProposal;
 }
 
-export type PlanResponse =
-  | { status: "action"; proposal: PendingProposal; screen: ScreenFrame }
-  | { status: "done"; summary: string; screen: ScreenFrame };
+export interface PlanResponse {
+  status: "action" | "done";
+  proposal?: PendingProposal;
+  summary?: string;
+  screen: ScreenFrame;
+  route: string;
+  model: string;
+}
 
 export interface AuditEntry {
   timestamp_ms: number;
@@ -38,4 +79,19 @@ export interface AppStatus {
   local_only: boolean;
   approval_required: boolean;
   native_desktop_control: boolean;
+  persistent_memory: boolean;
+  offline_voice: boolean;
+}
+
+export interface MemoryEntry {
+  id: string;
+  created_at_ms: number;
+  content: string;
+}
+
+export interface VoiceModelStatus {
+  installed: boolean;
+  path: string;
+  size_bytes: number;
+  expected_size_note: string;
 }
