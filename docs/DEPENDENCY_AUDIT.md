@@ -66,3 +66,12 @@ The core go.mod contains a large historical dependency graph and replacement dir
 | TripleO inventory | Shell/YAML deployment helpers for OpenStack TripleO | Keep optional; verify against the target TripleO release and configuration conventions. |
 
 The broader license and fork inventory is documented in docs/ECOSYSTEM_CATALOG.md. A repository's pushed_at value is not necessarily the date of its default-branch tip; the exact commit date is the pin recorded in UPSTREAMS.md.
+
+
+## Datastore licensing and compatibility
+
+The core uses the Elasticsearch 7 client library and historical datastore APIs. Elasticsearch's licensing changed before 7.11; the current Elastic FAQ describes AGPLv3 as an additional source option alongside SSPL and Elastic License 2.0, while default release distributions remain under Elastic License 2.0. OpenSearch is Apache-2.0 and documents backward REST compatibility with Elasticsearch 7.10.
+
+OpenSearch is therefore a candidate for a fully open-source self-hosted storage profile, but it is not yet certified against Skydive's mappings, index lifecycle, history queries, or Gremlin-backed datastore access. Do not advertise it as a drop-in backend until the contract test in docs/DATASTORE_COMPATIBILITY.md passes.
+
+Sources: https://www.elastic.co/pricing/faq/licensing and https://opensearch.org/faq/.
