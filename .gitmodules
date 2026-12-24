@@ -33,7 +33,22 @@
 	url = https://github.com/skydive-project/skydive-collectd-plugin.git
 	branch = master
 
+[submodule "integrations/ansible-collection"]
+	path = integrations/ansible-collection
+	url = https://github.com/ansible-collections/skydive.git
+	branch = master
+
 [submodule "deployment/golang-operator"]
 	path = deployment/golang-operator
 	url = https://github.com/skydive-project/skydive-golang-operator.git
 	branch = main
+
+[submodule "deployment/openshift-operator-legacy"]
+	path = deployment/openshift-operator-legacy
+	url = https://github.com/openshift/skydive-operator.git
+	branch = master
+
+[submodule "deployment/tripleo-inventory"]
+	path = deployment/tripleo-inventory
+	url = https://github.com/skydive-project/skydive-tripleo-inventory.git
+	branch = master
