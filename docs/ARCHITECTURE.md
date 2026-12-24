@@ -48,7 +48,10 @@ The exact semantics and endpoint paths remain those of upstream Skydive.
 - integrations/flow-exporter: pipeline consumer of the Skydive flow WebSocket/API. Keep it as a separate process.
 - integrations/probe-plugins: plugin examples and extension source. It may be promoted into a maintained plugin catalog only after API and build tests.
 - integrations/collectd-plugin: optional collectd shared-object build.
+- integrations/ansible-collection: separately licensed Ansible modules and lookup adapter; preserve its GPL-3.0 boundary.
 - deployment/golang-operator: optional Kubernetes/OpenShift deployment controller.
+- deployment/openshift-operator-legacy: older CRD/controller implementation kept as a separate compatibility reference.
+- deployment/tripleo-inventory: OpenStack TripleO deployment scripts.
 - docs/, skills/, and scripts/: project governance, repeatable engineering workflows, and source integrity helpers.
 
 ## Compatibility boundaries
