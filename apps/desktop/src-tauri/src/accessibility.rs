@@ -40,7 +40,6 @@ pub fn inspect_active_window() -> Result<AccessibilitySnapshot, String> {
             UI::{
                 Accessibility::{
                     CUIAutomation, IUIAutomation, IUIAutomationCondition,
-                    IUIAutomationElement, TreeScope_Children,
                 },
                 WindowsAndMessaging::GetForegroundWindow,
             },
@@ -113,6 +112,7 @@ unsafe fn walk_element(
 
     let control_type = element
         .CurrentLocalizedControlType()
+        .ok()
         .map(|s| s.to_string())
         .filter(|s| !s.trim().is_empty())
         .unwrap_or_else(|_| "control".to_string());
