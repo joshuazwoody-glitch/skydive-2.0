@@ -1,0 +1,142 @@
+name: Build and verify Windows installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build x64 installer and offline speech pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout pinned application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/open-skydive/package-lock.json
+
+      - name: Install NSIS
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nsis unzip
+
+      - name: Install locked Windows x64 dependencies
+        working-directory: app/open-skydive
+        run: npm ci --ignore-scripts --include=optional --os=win32 --cpu=x64 --no-audit --no-fund
+
+      - name: Download and verify the offline English/Mandarin speech pack
+        working-directory: app/open-skydive
+        run: node tools/voice-install.mjs --target "$RUNNER_TEMP/voice-pack"
+
+      - name: Download the exact Electron Windows x64 runtime
+        working-directory: app/open-skydive
+        run: |
+          electron="$(node -p "require('./package.json').devDependencies.electron")"
+          archive="electron-v${electron}-win32-x64.zip"
+          curl -fLSs --retry 3 "https://github.com/electron/electron/releases/download/v${electron}/${archive}" -o "$RUNNER_TEMP/$archive"
+          echo "ELECTRON_ARCHIVE=$RUNNER_TEMP/$archive" >> "$GITHUB_ENV"
+
+      - name: Build the Windows installer from the pinned source
+        working-directory: app/open-skydive
+        run: npm run package:installer -- win32-x64 "$ELECTRON_ARCHIVE" --with-voice "$RUNNER_TEMP/voice-pack"
+
+      - name: Verify installer checksum
+        working-directory: app/open-skydive/out
+        run: sha256sum -c -- *.exe.sha256
+
+      - name: Upload Windows installer and checksum
+        uses: cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skydive-2.0-windows-x64-installer
+          path: |
+            app/open-skydive/out/Open-Skydive-*-windows-x64.exe
+            app/open-skydive/out/Open-Skydive-*-windows-x64.exe.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  install-and-smoke-test:
+    name: Install, launch and uninstall on Windows
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout pinned application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/open-skydive/package-lock.json
+
+      - name: Install test dependencies
+        working-directory: app/open-skydive
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Download built installer
+        uses: 9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: skydive-2.0-windows-x64-installer
+          path: out/installers
+
+      - name: Verify checksum and install as the current user
+        shell: pwsh
+        run: |
+          $installers = @(Get-Item out/installers/Open-Skydive-*-windows-x64.exe)
+          if ($installers.Count -ne 1) { throw "Expected 1 Windows installer, found $($installers.Count)" }
+          $installer = $installers[0]
+          $hash = (Get-Content ($installer.FullName + '.sha256') -Raw).Trim().Split()[0].ToLowerInvariant()
+          $actualHash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualHash -ne $hash) { throw 'Checksum mismatch' }
+          $result = Start-Process $installer.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw "Installer exit code $($result.ExitCode)" }
+
+      - name: Verify bundled offline speech model and run packaged desktop tests
+        shell: pwsh
+        working-directory: app/open-skydive
+        run: |
+          $app = Join-Path $env:LOCALAPPDATA 'Programs/Open Skydive'
+          $model = (node --input-type=module -e "import {modelName} from './desktop/speech.mjs'; console.log(modelName)").Trim()
+          $voiceDir = Join-Path $app "resources/voice/$model"
+          if (-not (Test-Path (Join-Path $voiceDir 'tokens.txt'))) { throw 'Missing bundled voice tokens.txt' }
+          if (-not (Test-Path (Join-Path $voiceDir 'LICENSE-x-asr-model.txt'))) { throw 'Missing bundled voice license' }
+          if (Test-Path (Join-Path $voiceDir 'test_onnx.py')) { throw 'Unexpected model test script in installer' }
+          if (Test-Path (Join-Path $voiceDir 'test_wavs')) { throw 'Unexpected model test audio in installer' }
+          $env:SKYDIVE_TEST_EXECUTABLE = Join-Path $app 'Open Skydive.exe'
+          $env:SKYDIVE_TEST_SANDBOX = '1'
+          npm run test:desktop
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run test:moon
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Uninstall the test application
+        shell: pwsh
+        run: |
+          $app = Join-Path $env:LOCALAPPDATA 'Programs/Open Skydive'
+          $uninstaller = Join-Path $app 'Uninstall.exe'
+          if (-not (Test-Path $uninstaller)) { throw 'Uninstaller was not installed' }
+          $result = Start-Process $uninstaller -ArgumentList '/S' -Wait -PassThru
+          if ($result.ExitCode -ne 0 -or (Test-Path (Join-Path $app 'Open Skydive.exe'))) {
+            throw 'Uninstall failed'
+          }
