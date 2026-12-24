@@ -93,6 +93,7 @@ Do not expose an analyzer or packet-capture agent to untrusted networks. Configu
 - [Build profiles](docs/BUILD_PROFILES.md)
 - [Merge and execution plan](docs/MERGE_PLAN.md)
 - [Pinned upstream inventory](UPSTREAMS.md)
+- [Upstream pin maintenance](docs/UPSTREAM_MAINTENANCE.md)
 
 ## Reusable workflows
 
