@@ -115,7 +115,7 @@ unsafe fn walk_element(
         .ok()
         .map(|s| s.to_string())
         .filter(|s| !s.trim().is_empty())
-        .unwrap_or_else(|_| "control".to_string());
+        .unwrap_or_else(|| "control".to_string());
     let is_password = element
         .CurrentIsPassword()
         .map(|v| v.as_bool())
