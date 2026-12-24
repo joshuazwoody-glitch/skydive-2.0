@@ -14,9 +14,9 @@ This matrix is the no-regression checklist for Skydive 2.0. The upstream engine 
 | Flow enrichment | Analyzer enriches flows with graph context | Flow matrix / exporter | Keep enrichment in core; companion tools consume the enriched flow model | Assert source/destination/capture-node enrichment |
 | Flow metrics/history | Per-flow counters, packet/byte metrics and time ranges | Grafana datasource | Preserve core model; Grafana remains optional | Query metrics across live and historical ranges |
 | Gremlin query language | Topology and flow traversals, live and datastore queries | Grafana datasource, Python client | Keep Gremlin as canonical query contract | Golden query suite for documented traversal steps and predicates |
-| REST API | /api/topology, capture lifecycle, Swagger-defined API | Python client and integrations | No breaking route/body/schema change | OpenAPI/Swagger diff + REST contract tests |
+| REST API | /api/topology, capture lifecycle, Swagger-defined API | Python client and integrations | No breaking route/body/schema change | OpenAPI/Swagger diff + REST contract tests; read-only tools/compat-smoke checks topology dump, Gremlin topology/flow and capture list |
 | Graph WebSocket | Graph event subscription and graph publication | Python client, next-generation UI | Preserve message types and payloads | WebSocket round-trip tests for node/edge events |
-| Flow WebSocket | /ws/subscriber/flow, JSON and Protobuf modes | Flow exporter | Preserve stream envelopes and flow schema | Subscriber tests in both encodings |
+| Flow WebSocket | /ws/subscriber/flow, JSON and Protobuf modes | Flow exporter | Preserve stream envelopes and flow schema | Subscriber tests in both encodings; optional compatibility client handshake check |
 | CLI | Topology/flow query, captures, packet injection, alerts and topology rules | Python client | Preserve commands and flags | CLI snapshot tests and command-level smoke tests |
 | Python SDK | REST, WebSocket, query, capture, graph events, dump/inject | Flow matrix | Keep separate Python package and API compatibility | SDK contract tests against local analyzer |
 | Embedded legacy WebUI | Shipped within core statics/ | skydive-ui-legacy | Keep until new UI parity is demonstrated | Legacy UI smoke suite |
@@ -35,6 +35,14 @@ This matrix is the no-regression checklist for Skydive 2.0. The upstream engine 
 - agent/topology_probes.go contains additional factories not called out in the overview documentation, including bess, blockdev, and hardware.
 - analyzer/probes.go creates fabric and peering handlers and supports ovnk8s in addition to the docs' primary analyzer probe list.
 - Optional build tags mean the runtime's actual capture capabilities can be smaller than the source registry.
+
+## Implemented compatibility checks
+
+- `scripts/check_probe_inventory.py` verifies that the source files in the pinned core still contain each known agent topology, analyzer topology and flow probe name.
+- `tools/compat-smoke/skydive_compat_smoke.py` performs non-destructive REST checks for topology dump, Gremlin topology, Gremlin flows and capture listing; its optional WebSocket mode verifies the flow subscriber handshake.
+- Unit tests for the smoke client use an in-process fake HTTP analyzer, so the client contract can be tested without a running Skydive service.
+
+These checks are first-line guards, not a substitute for integration tests against a real agent/analyzer and datastore.
 
 ## Required parity gates
 
