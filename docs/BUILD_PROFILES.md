@@ -16,16 +16,18 @@ The bootstrap initializes the exact commit pins in the parent repository. It doe
 
 ## Root helper targets
 
-Run make help to see available targets. Run make probe-inventory after initializing the core submodule to protect the source registry baseline.
+Run make help to see available targets. Run make probe-inventory after initializing the core submodule to protect the source registry baseline. Use make sync-upstreams for a dry-run view of configured remote branches; only use make sync-upstreams ARGS=--apply when the parent worktree is clean and you are ready to review updated pins.
 
 | Target | Action | Important caveat |
 |---|---|---|
 | make bootstrap | Initialize recursive submodules | Requires Git and network access to public GitHub repositories |
+| make sync-upstreams | Preview configured source branches; use ARGS=--apply to advance pins | Requires a clean parent worktree; review changes before committing |
 | make audit | Check submodule initialization, pin state and root license files | Does not scan transitive package licenses |
 | make probe-inventory | Verify expected agent/analyzer/flow probe names remain in the pinned core source | Static source-presence check; not a runtime capability test |
 | make compat-test | Run the compatibility smoke client's unit tests with an in-process fake analyzer | Does not require a live Skydive instance |
 | make compat-smoke ARGS="--url ..." | Run read-only topology, Gremlin, and capture-list checks against an analyzer | Requires a reachable analyzer; optional WebSocket check needs websocket-client |
-| make core-build | Run upstream make static | Native libraries, Go toolchain and build tags affect available probes |
+| make core-build | Run the upstream default binary build | Requires Go, native development libraries, protoc and npm as documented upstream |
+| make core-static | Attempt the optional statically linked binary build | Also requires compatible static system libraries; may not be available on every runner |
 | make core-test | Run upstream Go unit tests | This is not a substitute for privileged functional capture tests |
 | make ui-build | Install and compile the next-generation UI | Old React/TypeScript/Material UI dependency set; legacy feature parity is incomplete |
 | make grafana-build | Install and compile the Grafana datasource | Legacy Grunt toolchain; modern Grafana compatibility remains unverified |
@@ -41,7 +43,9 @@ Run make compat-test without a server. Run make compat-smoke ARGS="--url http://
 
 ## Core engine
 
-The engine's own Makefile is the authoritative build interface. The root wrapper calls its static build target. The upstream README also documents all-in-one, Docker, Compose and Kubernetes deployment modes.
+A separate GitHub Actions workflow installs the upstream-documented Linux prerequisites, builds the pinned engine with Go 1.21.1 and runs its Go unit tests. Follow [the official build guide](https://skydive.network/documentation/build) for additional optional capture backends.
+
+The engine's own Makefile is the authoritative build interface. The root core-build target uses its default binary build; core-static is an optional static-link attempt. The upstream README also documents all-in-one, Docker, Compose and Kubernetes deployment modes.
 
 Record Go version, build tags, OS, architecture, native library versions and command output for each build. The core module declares Go 1.21 and toolchain go1.21.1 at the pinned source revision.
 
