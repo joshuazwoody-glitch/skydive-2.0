@@ -25,3 +25,6 @@ jobs:
 
       - name: Verify recorded upstreams
         run: python scripts/audit_repo.py
+
+      - name: Verify required probe names
+        run: python scripts/check_probe_inventory.py
