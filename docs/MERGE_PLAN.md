@@ -43,6 +43,7 @@ Create explicit profiles:
 4. **Core + analytics:** run flow-matrix and flow-exporter as separate consumers of the REST/WebSocket APIs.
 5. **Core + extensions:** build sample plugins and collectd adapter only in their own environments.
 6. **Kubernetes/OpenShift:** build the operator separately and validate CRDs against the selected core release.
+7. **Datastore:** test the pinned core against a pinned OpenSearch version; keep it experimental until graph/flow history and index behavior match the supported baseline.
 
 ## Phase 3 — Compatibility test harness
 
